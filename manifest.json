@@ -1,0 +1,22 @@
+{
+  "name": "AcuHealth Diagnostic Assistant v3 | 仁康智能诊断助手",
+  "short_name": "AcuHealth v3",
+  "description": "TCM + Western dual diagnosis with camera visual exam, 9-constitution analysis, and AI clinical support. AcuHealth TCM Medical Center Tampines Singapore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#3ecf8e",
+  "orientation": "any",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["medical", "health"],
+  "lang": "zh-SG",
+  "shortcuts": [
+    { "name": "Dual Diagnosis 双轨诊断", "url": "/?tab=dual" },
+    { "name": "Camera Exam 视诊", "url": "/?tab=camera" },
+    { "name": "Constitution 体质", "url": "/?tab=constitution" },
+    { "name": "AI Chat 会诊", "url": "/?tab=chat" }
+  ]
+}

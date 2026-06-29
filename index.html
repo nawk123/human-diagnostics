@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="application-name" content="AcuHealth v3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AcuHealth">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3ecf8e">
+<meta name="description" content="TCM + Western dual diagnosis with camera visual examination and constitution analysis — AcuHealth Tampines Singapore">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AcuHealth Diagnostic Assistant v3 | 仁康智能诊断助手</title>
+
+
+
+<style>
+/* Google Fonts loaded async via <link> tag - see <head> */
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2432;--border:#2a3548;--jade:#3ecf8e;--jade-dim:#1a5c40;--gold:#c9a94e;--gold-dim:#5a4a1e;--red:#e05c5c;--blue:#5ab3e0;--blue-dim:#1a3a5c;--purple:#a78bfa;--purple-dim:#2d1b69;--text:#e6edf3;--muted:#8b949e;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter','Noto Sans SC',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+header{background:linear-gradient(135deg,#0d1117 0%,#161b22 60%,#0d1f15 100%);border-bottom:1px solid var(--border);padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo-circle{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,var(--jade-dim),#0d1117);border:2px solid var(--jade);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.header-text h1{font-family:'Noto Serif SC',serif;font-size:17px;font-weight:700;background:linear-gradient(90deg,var(--jade),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-text p{font-size:10px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
+.header-badges{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.badge{background:var(--jade-dim);color:var(--jade);border:1px solid var(--jade);font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600}
+.badge.gold{background:var(--gold-dim);color:var(--gold);border-color:var(--gold)}
+.badge.purple{background:var(--purple-dim);color:var(--purple);border-color:var(--purple)}
+.container{max-width:1100px;margin:0 auto;padding:20px 14px}
+.info-banner{background:var(--surface);border:1px solid var(--gold-dim);border-left:4px solid var(--gold);border-radius:var(--radius);padding:11px 15px;margin-bottom:18px;font-size:12px;color:var(--muted)}
+.info-banner strong{color:var(--gold)}
+.tabs{display:flex;gap:3px;margin-bottom:18px;border-bottom:1px solid var(--border);overflow-x:auto;padding-bottom:0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer;font-size:11px;font-weight:500;background:var(--surface);color:var(--muted);border:1px solid var(--border);border-bottom:none;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.tab.active{background:var(--surface2);color:var(--jade);border-color:var(--jade)}
+.tab-content{display:none}.tab-content.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--jade);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-row.four{grid-template-columns:1fr 1fr 1fr 1fr}
+@media(max-width:600px){.form-row,.form-row.three,.form-row.four{grid-template-columns:1fr}}
+label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;font-weight:500}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;transition:border .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px rgba(62,207,142,.08)}
+textarea{resize:vertical;min-height:65px}
+select option{background:var(--surface)}
+.chips-container{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 11px;font-size:11px;cursor:pointer;transition:all .15s;color:var(--muted);user-select:none}
+.chip:hover{border-color:var(--jade);color:var(--jade)}
+.chip.selected{background:var(--jade-dim);border-color:var(--jade);color:var(--jade)}
+.chip.gold-chip.selected{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+.zone-btn{display:inline-block;margin:2px;padding:4px 10px;border:1px solid var(--border);border-radius:6px;font-size:11px;cursor:pointer;background:var(--surface2);color:var(--muted);transition:all .15s}
+.zone-btn:hover{border-color:var(--jade);color:var(--jade)}
+.zone-btn.active{background:var(--jade-dim);border-color:var(--jade);color:#fff}
+.slider-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider-row label{min-width:130px;font-size:11px}
+input[type=range]{-webkit-appearance:none;flex:1;height:4px;background:var(--border);border-radius:2px;border:none;padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--jade);border-radius:50%;cursor:pointer}
+.slider-val{min-width:24px;text-align:right;color:var(--jade);font-weight:600;font-size:12px}
+.tongue-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+@media(max-width:500px){.tongue-grid{grid-template-columns:1fr 1fr}}
+.tongue-opt{border:1px solid var(--border);border-radius:8px;padding:8px;cursor:pointer;text-align:center;transition:all .15s;background:var(--surface2)}
+.tongue-opt:hover{border-color:var(--jade)}
+.tongue-opt.selected{border-color:var(--jade);background:var(--jade-dim)}
+.tongue-opt .icon{font-size:18px}
+.tongue-opt .lbl{font-size:10px;color:var(--muted);margin-top:2px}
+.tongue-opt.selected .lbl{color:var(--jade)}
+.btn{padding:9px 18px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-primary{background:var(--jade);color:#0d1117}
+.btn-primary:hover{background:#5de3a5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(62,207,142,.3)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--jade);color:var(--jade)}
+.btn-gold{background:var(--gold);color:#0d1117}
+.btn-gold:hover{background:#e0bc5c;transform:translateY(-1px)}
+.btn-purple{background:var(--purple);color:#0d1117}
+.btn-purple:hover{background:#c4b5fd;transform:translateY(-1px)}
+.btn-sm{padding:6px 12px;font-size:11px}
+.btn-group{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.condition-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:9px;border-left:4px solid var(--jade);transition:transform .15s}
+.condition-card:hover{transform:translateX(2px)}
+.condition-card.tcm{border-left-color:var(--gold)}
+.condition-card.urgent{border-left-color:var(--red)}
+.cond-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:6px}
+.cond-name{font-weight:600;font-size:13px}
+.cond-cn{color:var(--gold);font-family:'Noto Serif SC',serif;font-size:11px}
+.prob-bar-wrap{flex:1;min-width:70px}
+.prob-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.prob-fill{height:100%;background:linear-gradient(90deg,var(--jade),var(--gold));border-radius:3px;transition:width 1s ease}
+.prob-pct{font-size:10px;color:var(--jade);font-weight:600;margin-top:2px}
+.cond-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;margin-right:4px;margin-top:4px;font-weight:600}
+.tag-western{background:var(--blue-dim);color:var(--blue)}
+.tag-tcm{background:var(--gold-dim);color:var(--gold)}
+.tag-urgent{background:#3d1a1a;color:var(--red)}
+.tag-const{background:var(--purple-dim);color:var(--purple)}
+.dual-results{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.dual-results{grid-template-columns:1fr}}
+.dual-col-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding:7px 11px;border-radius:8px;text-align:center}
+.west-col-title{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue)}
+.tcm-col-title{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold)}
+.const-col-title{background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple)}
+/* ── CAMERA MODULE ── */
+.camera-module{background:var(--surface2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.camera-module-header{background:linear-gradient(135deg,var(--jade-dim),var(--purple-dim));padding:10px 14px;display:flex;align-items:center;gap:8px}
+.camera-module-header h3{font-size:12px;font-weight:600;color:#fff}
+.camera-tabs{display:flex;gap:0;border-bottom:1px solid var(--border)}
+.cam-tab{flex:1;padding:8px;text-align:center;cursor:pointer;font-size:11px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none}
+.cam-tab.active{color:var(--jade);border-bottom-color:var(--jade)}
+.camera-body{padding:14px}
+.cam-panel{display:none}.cam-panel.active{display:block}
+.video-container{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3;max-height:260px}
+video{width:100%;height:100%;object-fit:cover;display:block}
+.video-overlay{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none}
+.crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border:2px solid rgba(62,207,142,.7);border-radius:50%}
+.crosshair::before,.crosshair::after{content:'';position:absolute;background:rgba(62,207,142,.7)}
+.crosshair::before{width:1px;height:20px;left:50%;top:-10px;margin-left:-.5px}
+.crosshair::after{width:20px;height:1px;top:50%;left:-10px;margin-top:-.5px}
+.cam-guide{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.5);padding:3px}
+.cam-controls{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;align-items:center}
+.capture-btn{width:46px;height:46px;border-radius:50%;background:var(--jade);border:3px solid #fff;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.capture-btn:hover{transform:scale(1.08);box-shadow:0 0 0 4px rgba(62,207,142,.3)}
+.cam-tip{font-size:10px;color:var(--muted);flex:1;line-height:1.4}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px}
+.photo-thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:2px solid var(--border);cursor:pointer;background:var(--bg)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .del{position:absolute;top:2px;right:2px;background:rgba(224,92,92,.9);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.photo-thumb .photo-label{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.7);color:#fff;font-size:9px;padding:2px 4px;text-align:center}
+.canvas-hidden{display:none}
+/* constitution cards */
+.const-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;border-left:4px solid var(--purple)}
+.const-score-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:4px 0}
+.const-score-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.const-radar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.const-item{background:var(--bg);border-radius:8px;padding:8px 10px}
+.const-item-name{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.const-item-val{font-size:18px;font-weight:700;font-family:'Noto Serif SC',serif}
+/* Five elements */
+.fiveelem-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.fiveelem-svg{flex:0 0 260px}
+.fiveelem-detail{flex:1;min-width:220px}
+.elem-btn{cursor:pointer;transition:all .2s}
+.elem-info-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;animation:fadeIn .3s ease}
+.elem-info-card h3{font-family:'Noto Serif SC',serif;font-size:17px;margin-bottom:9px}
+.elem-section{margin-bottom:9px}
+.elem-section-title{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.etag{font-size:11px;padding:2px 8px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:inline-block;margin:2px}
+/* Neurology */
+.nerve-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:9px}
+.nerve-card{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px;cursor:pointer;transition:all .15s}
+.nerve-card:hover{border-color:var(--jade)}
+.nerve-card.selected{border-color:var(--jade);background:var(--jade-dim)}
+.nerve-card h4{font-size:11px;font-weight:600;margin-bottom:3px}
+.nerve-card p{font-size:10px;color:var(--muted)}
+/* SHL */
+.stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(max-width:600px){.stage-grid{grid-template-columns:1fr 1fr}}
+.stage-card{background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s;text-align:center}
+.stage-card:hover{transform:translateY(-2px)}
+.stage-card.active{border-color:var(--jade);background:var(--jade-dim)}
+.stage-card .stage-cn{font-family:'Noto Serif SC',serif;font-size:20px;font-weight:700}
+.stage-card .stage-en{font-size:10px;color:var(--muted);margin-top:2px}
+.stage-card.active .stage-en{color:var(--jade)}
+/* Drug-herb */
+.drug-tag{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 9px;margin:2px;font-size:11px}
+.drug-tag .remove{cursor:pointer;color:var(--red);font-size:13px;line-height:1}
+.interaction-result{border-radius:8px;padding:11px;margin-top:7px;font-size:12px;line-height:1.6}
+.interaction-result.warn{background:#3d1a1a;border:1px solid var(--red);color:#f0a0a0}
+.interaction-result.ok{background:#1a3a20;border:1px solid var(--jade);color:#a0f0c0}
+/* Tracker */
+.chart-wrap{position:relative;height:200px;background:var(--bg);border-radius:8px;border:1px solid var(--border);padding:10px;margin-bottom:11px}
+canvas{width:100%!important}
+.visit-table{width:100%;border-collapse:collapse;font-size:11px}
+.visit-table th{background:var(--surface2);padding:7px;text-align:left;color:var(--jade);font-weight:600;border-bottom:1px solid var(--border)}
+.visit-table td{padding:7px;border-bottom:1px solid var(--border);color:var(--muted)}
+/* Chat */
+.chat-container{height:320px;overflow-y:auto;padding:13px;background:var(--bg);border-radius:10px;border:1px solid var(--border);margin-bottom:9px}
+.msg{margin-bottom:11px;animation:fadeIn .3s ease}
+.msg.user{text-align:right}
+.msg-bubble{display:inline-block;max-width:84%;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.55}
+.msg.assistant .msg-bubble{background:var(--surface2);border:1px solid var(--border);text-align:left}
+.msg.user .msg-bubble{background:var(--jade-dim);border:1px solid var(--jade);color:#e6edf3}
+.msg-label{font-size:10px;color:var(--muted);margin-bottom:2px;font-weight:600;letter-spacing:.5px}
+.chat-input-row{display:flex;gap:7px}
+.chat-input-row input{flex:1}
+.typing{display:flex;gap:4px;align-items:center;padding:8px 12px}
+.dot{width:6px;height:6px;background:var(--jade);border-radius:50%;animation:bounce .8s infinite}
+.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+/* Yi Jing */
+.bazi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.bazi-cell{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px;text-align:center}
+.bazi-cell label{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+/* Patient */
+.patient-form-section{background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:11px}
+.patient-form-section h3{font-size:12px;font-weight:600;color:var(--gold);margin-bottom:10px;font-family:'Noto Serif SC',serif}
+.rating-row{display:flex;align-items:center;gap:9px;margin:5px 0}
+.rating-row span{min-width:140px;font-size:11px}
+.star-rating{display:flex;gap:3px}
+.star{font-size:18px;cursor:pointer;color:var(--border);transition:color .15s}
+.star.lit{color:var(--gold)}
+/* Report */
+.report-preview{background:#fff;color:#111;border-radius:10px;padding:22px;font-family:'Noto Serif SC',serif;font-size:12px;line-height:1.8;margin-top:11px;max-height:420px;overflow-y:auto}
+.report-preview h2{font-size:17px;text-align:center;color:#1a5c40;margin-bottom:3px}
+.report-preview .sub{text-align:center;font-size:10px;color:#666;margin-bottom:14px;border-bottom:2px solid #1a5c40;padding-bottom:7px}
+.report-preview h3{font-size:13px;color:#1a5c40;margin:12px 0 5px;border-left:3px solid #c9a94e;padding-left:7px}
+.report-preview p{margin-bottom:6px;color:#333}
+.result-header{background:linear-gradient(135deg,var(--jade-dim),var(--gold-dim));border:1px solid var(--jade);border-radius:var(--radius);padding:14px 18px;margin-bottom:14px}
+.result-header h2{font-family:'Noto Serif SC',serif;font-size:16px;background:linear-gradient(90deg,var(--jade),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.section-note{font-size:12px;color:var(--muted);padding:14px;text-align:center;background:var(--surface2);border-radius:8px}
+/* Misc */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.spinner{display:inline-block;width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--jade);border-radius:50%;animation:spin .7s linear infinite}
+.recording-dot{display:inline-block;width:8px;height:8px;background:var(--red);border-radius:50%;animation:pulse 1s infinite;margin-right:4px}
+</style>
+
+<script>
+// Minimal Chart.js fallback — activates if CDN fails to load
+// Chart.js CDN error listener removed (using inline fallback)
+
+// Override Chart constructor if CDN failed
+document.addEventListener('DOMContentLoaded', function() { try {
+  if (typeof Chart === 'undefined') {
+    window.Chart = function(ctx, config) {
+      this._ctx = ctx;
+      this._config = config;
+      this._draw();
+    };
+    Chart.prototype.destroy = function() { 
+      try { this._ctx.clearRect(0,0,this._ctx.canvas.width,this._ctx.canvas.height); } catch(e){} 
+    };
+    Chart.prototype._draw = function() {
+      try {
+        const ctx = this._ctx;
+        const canvas = ctx.canvas;
+        const datasets = this._config.data.datasets || [];
+        const labels = this._config.data.labels || [];
+        const W = canvas.width || 400, H = canvas.height || 200;
+        ctx.clearRect(0,0,W,H);
+        ctx.fillStyle='#0d1117'; ctx.fillRect(0,0,W,H);
+        if (!datasets.length || !labels.length) {
+          ctx.fillStyle='#8b949e'; ctx.font='12px Inter,sans-serif';
+          ctx.textAlign='center'; ctx.fillText('No data yet — add visit records above',W/2,H/2);
+          return;
+        }
+        const pad=40, chartW=W-pad*2, chartH=H-pad*2;
+        const maxVal=10, step=chartW/(Math.max(labels.length-1,1));
+        // Grid lines
+        ctx.strokeStyle='#2a3548'; ctx.lineWidth=1;
+        for(let i=0;i<=5;i++){
+          const y=pad+chartH*(1-i/5);
+          ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(W-pad,y); ctx.stroke();
+          ctx.fillStyle='#8b949e'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+          ctx.fillText(i*2,pad-4,y+4);
+        }
+        // Datasets
+        datasets.forEach(ds=>{
+          if(!ds.data||!ds.data.length) return;
+          ctx.strokeStyle=ds.borderColor||'#3ecf8e'; ctx.lineWidth=2;
+          ctx.beginPath();
+          ds.data.forEach((v,i)=>{
+            const x=pad+i*step, y=pad+chartH*(1-v/maxVal);
+            i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+          });
+          ctx.stroke();
+          // Dots
+          ctx.fillStyle=ds.borderColor||'#3ecf8e';
+          ds.data.forEach((v,i)=>{ const x=pad+i*step,y=pad+chartH*(1-v/maxVal); ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill(); });
+        });
+        // Labels
+        ctx.fillStyle='#8b949e'; ctx.font='9px sans-serif'; ctx.textAlign='center';
+        labels.forEach((l,i)=>{ ctx.fillText(l,pad+i*step,H-8); });
+        // Legend
+        let lx=pad; datasets.forEach(ds=>{ ctx.fillStyle=ds.borderColor||'#3ecf8e'; ctx.fillRect(lx,8,12,8); ctx.fillStyle='#8b949e'; ctx.textAlign='left'; ctx.fillText(ds.label||'',lx+15,16); lx+=80; });
+      } catch(e) { console.warn('[Chart fallback]',e.message); }
+    };
+    console.log('[AcuHealth] Canvas chart fallback active');
+  }
+  } catch(e) { console.warn('[AcuHealth] Chart init:', e.message); }
+});
+</script>
+
+<!-- Chart.js: using inline canvas fallback -->
+</head>
+<body>
+<script>
+// Global error boundary — suppress cross-origin "Script error" noise in sandboxed iframes
+window.onerror = function(msg, src, line, col, err) {
+  if (msg === 'Script error.' || msg === 'Script error') return true; // suppress cross-origin
+  console.warn('[AcuHealth] Global error:', msg, src ? ('@ ' + src + ':' + line) : '');
+  return true; // prevent default browser error handling
+};
+window.onunhandledrejection = function(e) {
+  console.warn('[AcuHealth] Unhandled promise:', e.reason);
+  e.preventDefault();
+};
+</script>
+<header>
+  <div class="logo-circle">🌿</div>
+  <div class="header-text">
+    <h1>AcuHealth Diagnostic Assistant v3</h1>
+    <p>仁康中医诊疗中心 · Blk 472 Tampines St 44 · Camera + Constitution Analysis</p>
+  </div>
+  <div class="header-badges">
+    <span class="badge">AI-Powered</span>
+    <span class="badge gold">12 Modules</span>
+    <span class="badge purple">📷 Camera</span>
+  </div>
+</header>
+<div class="container">
+<div class="info-banner">
+  ⚠️ <strong>Licensed Practitioner Tool.</strong> Camera images are processed locally and are never uploaded to any server without explicit AI analysis consent. 此工具仅供持牌中医师使用。相机图像仅在本地处理。
+</div>
+<div class="tabs" id="mainTabs">
+  <div class="tab active" onclick="switchTab('dual')">🔬 Dual Dx</div>
+  <div class="tab" onclick="switchTab('camera')">📷 Visual Exam</div>
+  <div class="tab" onclick="switchTab('constitution')">🧬 Constitution</div>
+  <div class="tab" onclick="switchTab('fiveelem')">☯ Five Elements</div>
+  <div class="tab" onclick="switchTab('tongpulse')">👅 Tongue &amp; Pulse</div>
+  <div class="tab" onclick="switchTab('neuro')">🧠 Neurology</div>
+  <div class="tab" onclick="switchTab('shanghanlun')">📖 Shang Han Lun</div>
+  <div class="tab" onclick="switchTab('report')">📋 Report</div>
+  <div class="tab" onclick="switchTab('drugherb')">💊 Drug-Herb</div>
+  <div class="tab" onclick="switchTab('tracker')">📈 Tracker</div>
+  <div class="tab" onclick="switchTab('yijing')">☰ Yi Jing</div>
+  <div class="tab" onclick="switchTab('patient')">👤 Patient Portal</div>
+  <div class="tab" onclick="switchTab('chat')">💬 AI Chat</div>
+</div>
+
+<!-- ═══════════════════════ TAB: DUAL DIAGNOSIS ═══════════════════════ -->
+<div id="tab-dual" class="tab-content active">
+  <div class="card">
+    <div class="card-title">👤 Patient Intake / 患者资料</div>
+    <div class="form-row three">
+      <div><label>Age 年龄</label><input type="number" id="d-age" placeholder="52" min="0" max="120"></div>
+      <div><label>Sex 性别</label><select id="d-sex"><option value="">Select</option><option>Male 男</option><option>Female 女</option></select></div>
+      <div><label>Duration 病程</label><select id="d-dur"><option value="">Select</option><option>&lt; 24 hrs</option><option>1–3 days</option><option>1–4 weeks</option><option>1–3 months</option><option>&gt; 3 months 慢性</option></select></div>
+    </div>
+    <div class="form-row">
+      <div><label>Chief Complaint 主诉</label><textarea id="d-cc" placeholder="Describe main complaint…" style="min-height:55px"></textarea></div>
+      <div><label>Medical History 既往史</label><textarea id="d-hx" placeholder="HTN, DM, medications…" style="min-height:55px"></textarea></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📍 Body Region + Symptoms</div>
+    <div id="dualZoneButtons" style="margin-bottom:10px"></div>
+    <div id="dualSymptomChips" class="chips-container"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Severity</div>
+    <div class="slider-row"><label>Pain 疼痛 (0–10)</label><input type="range" min="0" max="10" value="0" oninput="sv('ds1',this.value)"><div class="slider-val" id="ds1">0</div></div>
+    <div class="slider-row"><label>Fatigue 疲劳 (0–10)</label><input type="range" min="0" max="10" value="0" oninput="sv('ds2',this.value)"><div class="slider-val" id="ds2">0</div></div>
+    <div class="slider-row"><label>Stress 压力 (0–10)</label><input type="range" min="0" max="10" value="0" oninput="sv('ds3',this.value)"><div class="slider-val" id="ds3">0</div></div>
+    <div class="form-row" style="margin-top:9px">
+      <div><label>Temp °C</label><input type="number" id="d-temp" placeholder="37.2" step="0.1"></div>
+      <div><label>BP mmHg</label><input type="text" id="d-bp" placeholder="120/80"></div>
+    </div>
+  </div>
+  <div style="padding:10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);font-size:11px;color:var(--muted);margin-bottom:12px">
+    💡 <strong style="color:var(--purple)">Constitution data auto-included</strong> if assessed in the Constitution tab. Visual exam findings from Camera tab also auto-included.
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="runDualDiagnosis()">🔬 Generate Dual Diagnosis / 双轨诊断</button>
+    <button class="btn btn-secondary" onclick="clearDual()">↺ Reset</button>
+  </div>
+  <div id="dualResultArea" style="display:none;margin-top:18px">
+    <div class="result-header">
+      <h2>Integrated Diagnosis Report / 综合诊断报告</h2>
+      <div id="dualMeta" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
+    </div>
+    <div class="dual-results">
+      <div>
+        <div class="dual-col-title west-col-title">🏥 Western Differential</div>
+        <div id="westCards"></div>
+      </div>
+      <div>
+        <div class="dual-col-title tcm-col-title">🌿 TCM Pattern 辨证</div>
+        <div id="tcmCards"></div>
+      </div>
+    </div>
+    <div id="constitutionSummaryInDual" style="display:none;margin-top:14px">
+      <div class="dual-col-title const-col-title" style="text-align:left;padding:8px 12px">🧬 Constitution in Final Analysis / 体质融入诊断</div>
+      <div id="constitutionSummaryContent"></div>
+    </div>
+    <div id="dualRec" style="margin-top:12px;padding:13px;background:var(--surface);border-radius:10px;border:1px solid var(--gold-dim);font-size:12px;color:var(--muted);line-height:1.7"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TAB: VISUAL EXAM ═══════════════════════ -->
+<div id="tab-camera" class="tab-content">
+  <div class="card">
+    <div class="card-title">📷 Multi-Region Visual Examination / 多部位视诊</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Capture tongue, eyes, ears, and fingernails for AI-assisted TCM constitution analysis. All images stored locally only.</p>
+
+    <!-- Camera sub-tabs -->
+    <div class="camera-tabs">
+      <button class="cam-tab active" onclick="switchCam('tongue',this)">👅 Tongue 舌</button>
+      <button class="cam-tab" onclick="switchCam('eyes',this)">👁 Eyes 目</button>
+      <button class="cam-tab" onclick="switchCam('ears',this)">👂 Ears 耳</button>
+      <button class="cam-tab" onclick="switchCam('nails',this)">💅 Nails 甲</button>
+      <button class="cam-tab" onclick="switchCam('face',this)">😐 Face 面</button>
+    </div>
+
+    <!-- TONGUE -->
+    <div class="cam-panel active" id="cam-tongue">
+      <div style="font-size:11px;color:var(--gold);margin:10px 0 6px;font-weight:600">舌诊 Tongue Diagnosis</div>
+      <div class="video-container" id="vidWrap-tongue">
+        <video id="vid-tongue" autoplay playsinline muted></video>
+        <div class="video-overlay"><div class="crosshair"></div><div class="cam-guide">Stick out tongue · Good lighting · Fill the frame</div></div>
+      </div>
+      <div class="cam-controls">
+        <button class="capture-btn" onclick="capturePhoto('tongue')" title="Capture">📷</button>
+        <button class="btn btn-secondary btn-sm" onclick="startCamera('tongue')">▶ Start Camera</button>
+        <button class="btn btn-secondary btn-sm" onclick="stopCamera('tongue')">⏹ Stop</button>
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer">📁 Upload <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this,'tongue')"></label>
+        <div class="cam-tip">TCM 舌诊: Capture colour, coat, shape, moisture and cracks. Use front-facing camera in good light.</div>
+      </div>
+      <div class="photo-grid" id="photos-tongue"></div>
+    </div>
+
+    <!-- EYES -->
+    <div class="cam-panel" id="cam-eyes">
+      <div style="font-size:11px;color:var(--gold);margin:10px 0 6px;font-weight:600">目诊 Eye Diagnosis</div>
+      <div class="video-container" id="vidWrap-eyes">
+        <video id="vid-eyes" autoplay playsinline muted></video>
+        <div class="video-overlay"><div class="crosshair" style="width:80px;height:40px;border-radius:50%;"></div><div class="cam-guide">Look straight ahead · Capture sclera colour, redness, moisture</div></div>
+      </div>
+      <div class="cam-controls">
+        <button class="capture-btn" onclick="capturePhoto('eyes')" title="Capture">📷</button>
+        <button class="btn btn-secondary btn-sm" onclick="startCamera('eyes')">▶ Start Camera</button>
+        <button class="btn btn-secondary btn-sm" onclick="stopCamera('eyes')">⏹ Stop</button>
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer">📁 Upload <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this,'eyes')"></label>
+        <div class="cam-tip">目诊: Sclera yellowing → Liver/Damp-Heat. Pale conjunctiva → Blood deficiency. Red vessels → Heat or Fire. Dryness → Liver Blood/Yin def.</div>
+      </div>
+      <div class="photo-grid" id="photos-eyes"></div>
+    </div>
+
+    <!-- EARS -->
+    <div class="cam-panel" id="cam-ears">
+      <div style="font-size:11px;color:var(--gold);margin:10px 0 6px;font-weight:600">耳诊 Ear Diagnosis</div>
+      <div class="video-container" id="vidWrap-ears">
+        <video id="vid-ears" autoplay playsinline muted></video>
+        <div class="video-overlay"><div class="crosshair" style="width:50px;height:70px;border-radius:30%"></div><div class="cam-guide">Photograph full outer ear · Both sides if needed</div></div>
+      </div>
+      <div class="cam-controls">
+        <button class="capture-btn" onclick="capturePhoto('ears')" title="Capture">📷</button>
+        <button class="btn btn-secondary btn-sm" onclick="startCamera('ears')">▶ Start Camera</button>
+        <button class="btn btn-secondary btn-sm" onclick="stopCamera('ears')">⏹ Stop</button>
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer">📁 Upload <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this,'ears')"></label>
+        <div class="cam-tip">耳诊: Ear colour → KI health. Ear shape → Jing. Ear lobe crease (Frank's sign) → cardiac risk. Auricular vein prominence → Blood stasis.</div>
+      </div>
+      <div class="photo-grid" id="photos-ears"></div>
+    </div>
+
+    <!-- NAILS -->
+    <div class="cam-panel" id="cam-nails">
+      <div style="font-size:11px;color:var(--gold);margin:10px 0 6px;font-weight:600">甲诊 Fingernail Diagnosis</div>
+      <div class="video-container" id="vidWrap-nails">
+        <video id="vid-nails" autoplay playsinline muted></video>
+        <div class="video-overlay"><div class="crosshair" style="width:100px;height:30px;border-radius:6px;"></div><div class="cam-guide">Spread fingers flat · Capture nail colour, lunula, ridges</div></div>
+      </div>
+      <div class="cam-controls">
+        <button class="capture-btn" onclick="capturePhoto('nails')" title="Capture">📷</button>
+        <button class="btn btn-secondary btn-sm" onclick="startCamera('nails')">▶ Start Camera</button>
+        <button class="btn btn-secondary btn-sm" onclick="stopCamera('nails')">⏹ Stop</button>
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer">📁 Upload <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this,'nails')"></label>
+        <div class="cam-tip">甲诊: Pale nails → Blood def. Blue-purple → Blood stasis/Cold. Brittle/ridged → Liver Blood def. White spots → deficiency. Yellow → Damp-Heat. Lunula size → Yang Qi.</div>
+      </div>
+      <div class="photo-grid" id="photos-nails"></div>
+    </div>
+
+    <!-- FACE -->
+    <div class="cam-panel" id="cam-face">
+      <div style="font-size:11px;color:var(--gold);margin:10px 0 6px;font-weight:600">面诊 Face/Complexion Diagnosis</div>
+      <div class="video-container" id="vidWrap-face">
+        <video id="vid-face" autoplay playsinline muted></video>
+        <div class="video-overlay"><div class="crosshair" style="width:80px;height:100px;border-radius:40%;"></div><div class="cam-guide">Natural lighting · No makeup · Straight face</div></div>
+      </div>
+      <div class="cam-controls">
+        <button class="capture-btn" onclick="capturePhoto('face')" title="Capture">📷</button>
+        <button class="btn btn-secondary btn-sm" onclick="startCamera('face')">▶ Start Camera</button>
+        <button class="btn btn-secondary btn-sm" onclick="stopCamera('face')">⏹ Stop</button>
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer">📁 Upload <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this,'face')"></label>
+        <div class="cam-tip">面诊: Pale → Qi/Blood def. Red → Heat/Yin def. Yellow → Spleen def/Damp. Dark → KI def/Blood stasis. White → Yang def/Cold. Zone mapping: forehead=Heart, nose=Spleen, chin=Kidney.</div>
+      </div>
+      <div class="photo-grid" id="photos-face"></div>
+    </div>
+    <canvas id="captureCanvas" class="canvas-hidden"></canvas>
+  </div>
+
+  <!-- Manual findings entry -->
+  <div class="card">
+    <div class="card-title">📝 Visual Findings Entry / 视诊发现记录</div>
+    <div class="form-row">
+      <div>
+        <label>Tongue Body 舌质</label>
+        <select id="vf-tongue-body">
+          <option value="">Select</option>
+          <option value="pale">Pale 淡白 — Qi/Blood/Yang def</option>
+          <option value="red">Red 红 — Heat pattern</option>
+          <option value="deep-red">Deep Red 绛 — Yin def/Blood heat</option>
+          <option value="purple">Purple 紫 — Blood stasis</option>
+          <option value="dark">Dark 暗 — Blood stasis/Cold</option>
+          <option value="normal">Normal Pink 淡红 — Healthy</option>
+        </select>
+      </div>
+      <div>
+        <label>Tongue Coat 舌苔</label>
+        <select id="vf-tongue-coat">
+          <option value="">Select</option>
+          <option value="thin-white">Thin White 薄白 — Normal/Wind-Cold</option>
+          <option value="thick-white">Thick White 厚白 — Cold-Damp</option>
+          <option value="thin-yellow">Thin Yellow 薄黄 — Early Heat</option>
+          <option value="thick-yellow">Thick Yellow 厚黄 — Heat/Damp-Heat</option>
+          <option value="greasy">Greasy 腻 — Phlegm-Damp</option>
+          <option value="peeled">Peeled/Mirror 剥苔 — Yin def</option>
+          <option value="none">No coat 无苔 — Severe Yin def</option>
+          <option value="black">Black/Grey 黑灰 — Extreme heat or cold</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>Eye Sclera 白睛</label>
+        <select id="vf-sclera">
+          <option value="">Select</option>
+          <option value="white-clear">Clear white 清白 — Normal</option>
+          <option value="yellow">Yellow 黄染 — Liver Damp-Heat / jaundice</option>
+          <option value="red-vessels">Red vessels 充血 — Heat/Fire</option>
+          <option value="pale">Pale pink 淡 — Blood deficiency</option>
+          <option value="dry">Dry/dull 干涩 — Liver Blood/Yin def</option>
+          <option value="puffy">Puffy eyelids 眼睑浮肿 — Kidney/Spleen def</option>
+        </select>
+      </div>
+      <div>
+        <label>Ear Appearance 耳廓</label>
+        <select id="vf-ear">
+          <option value="">Select</option>
+          <option value="normal">Normal shape/colour — Good KI Jing</option>
+          <option value="pale-thin">Pale thin 淡薄 — KI deficiency</option>
+          <option value="red">Red 红 — Heat/Liver Fire</option>
+          <option value="dark">Dark/withered 暗枯 — KI Jing exhaustion</option>
+          <option value="crease">Earlobe crease 耳垂折纹 — Cardiac risk</option>
+          <option value="prominent-vein">Auricular vein prominence — Blood stasis</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>Nail Colour 指甲颜色</label>
+        <select id="vf-nail-color">
+          <option value="">Select</option>
+          <option value="pink-normal">Normal pink 红润 — Healthy blood</option>
+          <option value="pale">Pale 淡白 — Blood/Qi deficiency</option>
+          <option value="purple-blue">Purple/blue 青紫 — Blood stasis/Cold</option>
+          <option value="yellow">Yellow 黄 — Damp-Heat / Liver issues</option>
+          <option value="white-spots">White spots 白点 — Deficiency</option>
+          <option value="dark">Dark/Black spots 暗黑 — Blood stasis</option>
+        </select>
+      </div>
+      <div>
+        <label>Nail Quality 指甲质地</label>
+        <select id="vf-nail-quality">
+          <option value="">Select</option>
+          <option value="normal">Normal smooth 正常 — Liver Blood adequate</option>
+          <option value="ridged">Vertical ridges 竖纹 — Liver Blood def / aging</option>
+          <option value="brittle">Brittle/splitting 脆裂 — Liver Blood def</option>
+          <option value="thick">Thick/hard 厚硬 — Phlegm-damp / fungi</option>
+          <option value="spoon">Spoon-shaped 匙状 — Anaemia/Iron def</option>
+          <option value="large-lunula">Large lunula 大月牙 — Strong Yang Qi</option>
+          <option value="no-lunula">No lunula 无月牙 — Yang Qi deficiency</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>Complexion 面色</label>
+        <select id="vf-complexion">
+          <option value="">Select</option>
+          <option value="normal">Ruddy normal 红润 — Healthy</option>
+          <option value="pale">Pale 苍白 — Qi/Blood/Yang def</option>
+          <option value="red">Flushed/red 潮红 — Heat/Yin def</option>
+          <option value="yellow">Sallow yellow 萎黄 — Spleen def/Blood def</option>
+          <option value="dark">Dark/dull 晦暗 — KI def/Blood stasis</option>
+          <option value="green">Greenish 青 — Liver/Cold/Blood stasis/Pain</option>
+          <option value="white">Pallid white 白 — Yang def/Cold pattern</option>
+        </select>
+      </div>
+      <div>
+        <label>Additional Visual Notes 其他发现</label>
+        <input type="text" id="vf-notes" placeholder="e.g. spider naevi, oedema, xanthelasma…">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="analyseVisualFindings()">🔍 Analyse Visual Findings / 分析视诊</button>
+      <button class="btn btn-purple" onclick="analyseWithAICamera()">🤖 AI Image Analysis (needs API key + photos)</button>
+    </div>
+    <div id="visualFindingsResult" style="display:none;margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TAB: CONSTITUTION ═══════════════════════ -->
+<div id="tab-constitution" class="tab-content">
+  <div class="card">
+    <div class="card-title">🧬 TCM Body Constitution Assessment / 中医体质辨识</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Based on the 9 constitutional types from Wang Qi's 中医体质学. Integrates visual exam findings, symptoms, and questionnaire to determine dominant constitution(s) and guide prevention and treatment.</p>
+
+    <div class="form-row">
+      <div><label>Patient Age / 年龄</label><input type="number" id="ct-age" placeholder="45"></div>
+      <div><label>Sex / 性别</label><select id="ct-sex"><option>Select</option><option>Male 男</option><option>Female 女</option></select></div>
+    </div>
+
+    <!-- Constitution questionnaire sections -->
+    <div id="constSections"></div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="calcConstitution()">🧬 Calculate Constitution / 计算体质</button>
+      <button class="btn btn-purple" onclick="calcConstitutionAI()">🤖 AI Deep Constitution Analysis</button>
+      <button class="btn btn-secondary" onclick="clearConstitution()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div id="constitutionResult" style="display:none;margin-top:0"></div>
+</div>
+
+<!-- ═══════════════════════ FIVE ELEMENTS ═══════════════════════ -->
+<div id="tab-fiveelem" class="tab-content">
+  <div class="card">
+    <div class="card-title">☯ Interactive Five Element Map / 五行互动图</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Click any element to see organs, meridians, symptoms, emotions, seasons, formulas.</p>
+    <div class="fiveelem-wrap">
+      <div class="fiveelem-svg">
+        <svg viewBox="0 0 280 300" xmlns="http://www.w3.org/2000/svg" style="width:100%">
+          <line x1="140" y1="50" x2="235" y2="130" stroke="#2a3548" stroke-width="1.5"/>
+          <line x1="235" y1="130" x2="200" y2="240" stroke="#2a3548" stroke-width="1.5"/>
+          <line x1="200" y1="240" x2="80" y2="240" stroke="#2a3548" stroke-width="1.5"/>
+          <line x1="80" y1="240" x2="45" y2="130" stroke="#2a3548" stroke-width="1.5"/>
+          <line x1="45" y1="130" x2="140" y2="50" stroke="#2a3548" stroke-width="1.5"/>
+          <line x1="140" y1="50" x2="200" y2="240" stroke="#1a5c40" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+          <line x1="200" y1="240" x2="45" y2="130" stroke="#1a5c40" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+          <line x1="45" y1="130" x2="235" y2="130" stroke="#1a5c40" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+          <line x1="235" y1="130" x2="80" y2="240" stroke="#1a5c40" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+          <line x1="80" y1="240" x2="140" y2="50" stroke="#1a5c40" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+          <g class="elem-btn" onclick="showElement('fire')"><circle cx="140" cy="50" r="32" fill="#3d1a0a" stroke="#e05c5c" stroke-width="2"/><text x="140" y="44" text-anchor="middle" fill="#e05c5c" font-size="16">🔥</text><text x="140" y="59" text-anchor="middle" fill="#e05c5c" font-size="9" font-weight="600">Fire 火</text><text x="140" y="70" text-anchor="middle" fill="#e05c5c" font-size="8">Heart 心</text></g>
+          <g class="elem-btn" onclick="showElement('wood')"><circle cx="235" cy="130" r="32" fill="#0d2a1a" stroke="#3ecf8e" stroke-width="2"/><text x="235" y="124" text-anchor="middle" fill="#3ecf8e" font-size="16">🌿</text><text x="235" y="139" text-anchor="middle" fill="#3ecf8e" font-size="9" font-weight="600">Wood 木</text><text x="235" y="150" text-anchor="middle" fill="#3ecf8e" font-size="8">Liver 肝</text></g>
+          <g class="elem-btn" onclick="showElement('earth')"><circle cx="140" cy="240" r="32" fill="#2a2200" stroke="#c9a94e" stroke-width="2"/><text x="140" y="234" text-anchor="middle" fill="#c9a94e" font-size="16">🟡</text><text x="140" y="249" text-anchor="middle" fill="#c9a94e" font-size="9" font-weight="600">Earth 土</text><text x="140" y="260" text-anchor="middle" fill="#c9a94e" font-size="8">Spleen 脾</text></g>
+          <g class="elem-btn" onclick="showElement('metal')"><circle cx="45" cy="130" r="32" fill="#1a1a2a" stroke="#a0b8e0" stroke-width="2"/><text x="45" y="124" text-anchor="middle" fill="#a0b8e0" font-size="16">⚙️</text><text x="45" y="139" text-anchor="middle" fill="#a0b8e0" font-size="9" font-weight="600">Metal 金</text><text x="45" y="150" text-anchor="middle" fill="#a0b8e0" font-size="8">Lung 肺</text></g>
+          <g class="elem-btn" onclick="showElement('water')"><circle cx="235" cy="240" r="32" fill="#0a1a2a" stroke="#5ab3e0" stroke-width="2"/><text x="235" y="234" text-anchor="middle" fill="#5ab3e0" font-size="16">💧</text><text x="235" y="249" text-anchor="middle" fill="#5ab3e0" font-size="9" font-weight="600">Water 水</text><text x="235" y="260" text-anchor="middle" fill="#5ab3e0" font-size="8">Kidney 肾</text></g>
+          <circle cx="140" cy="145" r="16" fill="#161b22" stroke="#2a3548" stroke-width="1"/>
+          <text x="140" y="150" text-anchor="middle" fill="#8b949e" font-size="10">☯</text>
+        </svg>
+      </div>
+      <div class="fiveelem-detail" id="elemDetail"><div class="section-note">👆 Click any element</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TONGUE & PULSE -->
+<div id="tab-tongpulse" class="tab-content">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="card">
+      <div class="card-title">👅 Tongue / 舌诊</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:5px;font-weight:600">BODY 舌质</div>
+      <div class="tongue-grid" id="tpBodyGrid"></div>
+      <div style="font-size:10px;color:var(--muted);margin:9px 0 5px;font-weight:600">COATING 舌苔</div>
+      <div class="tongue-grid" id="tpCoatGrid"></div>
+      <div style="font-size:10px;color:var(--muted);margin:9px 0 5px;font-weight:600">SHAPE 舌形</div>
+      <div class="chips-container" id="tpShapeChips"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🤲 Pulse / 脉诊</div>
+      <div style="margin-bottom:9px"><label>Left 左</label><select id="pulseL"><option value="">Select</option></select></div>
+      <div style="margin-bottom:9px"><label>Right 右</label><select id="pulseR"><option value="">Select</option></select></div>
+      <div style="margin-bottom:9px"><label>Additional Qualities</label><div class="chips-container" id="pulseQChips"></div></div>
+      <div style="margin-bottom:9px"><label>Rate / 脉率</label><select id="pulseRate"><option>Normal 缓</option><option>Slow 迟</option><option>Rapid 数</option></select></div>
+      <div class="form-row three" style="margin-bottom:0">
+        <div><label>Cun 寸</label><input type="text" placeholder="e.g. Wiry"></div>
+        <div><label>Guan 关</label><input type="text" placeholder="e.g. Slippery"></div>
+        <div><label>Chi 尺</label><input type="text" placeholder="e.g. Deep weak"></div>
+      </div>
+    </div>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="interpretTP()">🔍 Generate Pattern</button>
+    <button class="btn btn-gold" onclick="interpretTPwithAI()">🤖 AI Deep Analysis</button>
+  </div>
+  <div id="tpResult" style="display:none;margin-top:14px"></div>
+</div>
+
+<!-- NEUROLOGY -->
+<div id="tab-neuro" class="tab-content">
+  <div class="card">
+    <div class="card-title">🧠 Cranial Nerve Findings / 颅神经</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Select affected cranial nerves — system maps to TCM channel pathology.</p>
+    <div class="nerve-grid" id="nerveGrid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ Applied Neurology Exam</div>
+    <div class="form-row">
+      <div><label>Romberg Test</label><select id="romberg"><option>Not tested</option><option>Normal</option><option>Positive - sway</option><option>Positive - fall tendency</option></select></div>
+      <div><label>Eye Convergence</label><select id="convergence"><option>Not tested</option><option>Normal</option><option>Impaired</option><option>Absent</option></select></div>
+    </div>
+    <div class="form-row">
+      <div><label>Smooth Pursuit</label><select id="pursuit"><option>Not tested</option><option>Normal</option><option>Saccadic</option><option>Nystagmus</option></select></div>
+      <div><label>Vibration Sense</label><select id="vibration"><option>Not tested</option><option>Intact</option><option>Reduced bilat</option><option>Reduced right</option><option>Reduced left</option></select></div>
+    </div>
+    <div><label>Notes</label><textarea id="neuroNotes" placeholder="Additional findings…"></textarea></div>
+  </div>
+  <div class="btn-group"><button class="btn btn-primary" onclick="runNeuroAnalysis()">🧠 Map to TCM Channels</button></div>
+  <div id="neuroResult" style="display:none;margin-top:14px"></div>
+</div>
+
+<!-- SHANG HAN LUN -->
+<div id="tab-shanghanlun" class="tab-content">
+  <div class="card">
+    <div class="card-title">📖 Six Stage Triage / 六经辨证</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Click the matching stage then select symptoms to find the classical formula.</p>
+    <div class="stage-grid" id="stageGrid"></div>
+  </div>
+  <div id="stageSymptomCard" style="display:none" class="card">
+    <div class="card-title" id="stageSymTitle">Key Symptoms</div>
+    <div class="chips-container" id="stageSymChips"></div>
+    <div class="btn-group"><button class="btn btn-primary" onclick="lookupFormula()">📖 Find Formula</button></div>
+  </div>
+  <div id="formulaResult" style="display:none;margin-top:0"></div>
+</div>
+
+<!-- REPORT -->
+<div id="tab-report" class="tab-content">
+  <div class="card">
+    <div class="card-title">📋 Visit Report Generator</div>
+    <div class="form-row three">
+      <div><label>Patient Name</label><input type="text" id="rpt-name" placeholder="Mr Tan"></div>
+      <div><label>Visit Date</label><input type="date" id="rpt-date"></div>
+      <div><label>Visit No.</label><input type="number" id="rpt-visit" placeholder="1" min="1"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Chief Complaint 主诉</label><textarea id="rpt-cc" placeholder="e.g. Headache 1 week…"></textarea></div>
+      <div><label>TCM Pattern 证型</label><textarea id="rpt-pattern" placeholder="e.g. Liver Yang Rising…"></textarea></div>
+    </div>
+    <div class="form-row">
+      <div><label>Western Diagnosis</label><input type="text" id="rpt-west" placeholder="e.g. Tension headache"></div>
+      <div><label>Constitution Type 体质</label><input type="text" id="rpt-constitution" placeholder="Auto-filled from Constitution tab"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Formula 方剂</label><input type="text" id="rpt-formula" placeholder="e.g. 天麻钩藤饮加味"></div>
+      <div><label>Acupoints 穴位</label><input type="text" id="rpt-points" placeholder="e.g. LV3, GB20, ST36"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Visual Exam Summary 视诊摘要</label><input type="text" id="rpt-visual" placeholder="Auto-filled from Camera tab"></div>
+      <div><label>Next Visit</label><input type="date" id="rpt-next"></div>
+    </div>
+    <div><label>Medical Advice 医嘱</label><textarea id="rpt-notes" placeholder="Lifestyle, diet, exercise…"></textarea></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="generateReport()">📋 Generate Report</button>
+      <button class="btn btn-gold" onclick="printReport()">🖨️ Print / PDF</button>
+    </div>
+  </div>
+  <div id="reportPreviewWrap" style="display:none"><div class="report-preview" id="reportPreview"></div></div>
+</div>
+
+<!-- DRUG-HERB -->
+<div id="tab-drugherb" class="tab-content">
+  <div class="card">
+    <div class="card-title">💊 Drug-Herb Interaction Checker</div>
+    <div class="form-row">
+      <div>
+        <label>Western Drugs</label>
+        <div style="display:flex;gap:7px"><input type="text" id="drugInput" placeholder="e.g. Warfarin…" onkeydown="if(event.key==='Enter')addDrug()"><button class="btn btn-secondary btn-sm" onclick="addDrug()">Add</button></div>
+        <div id="drugList" style="margin-top:7px"></div>
+      </div>
+      <div>
+        <label>TCM Herbs</label>
+        <div style="display:flex;gap:7px"><input type="text" id="herbInput" placeholder="e.g. 丹参…" onkeydown="if(event.key==='Enter')addHerb()"><button class="btn btn-secondary btn-sm" onclick="addHerb()">Add</button></div>
+        <div id="herbList" style="margin-top:7px"></div>
+      </div>
+    </div>
+    <div><label>Common Herbs</label><div class="chips-container" id="commonHerbChips"></div></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="checkInteractions()">⚠️ Check Interactions</button>
+      <button class="btn btn-gold" onclick="checkInteractionsAI()">🤖 AI Deep Check</button>
+      <button class="btn btn-secondary" onclick="clearDH()">↺ Clear</button>
+    </div>
+    <div id="interactionResult" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- TRACKER -->
+<div id="tab-tracker" class="tab-content">
+  <div class="card">
+    <div class="card-title">📈 Disease Trajectory Tracker</div>
+    <div class="form-row three">
+      <div><label>Patient ID</label><input type="text" id="tr-pid" placeholder="PT-001"></div>
+      <div><label>Condition</label><input type="text" id="tr-cond" placeholder="HTN, Insomnia…"></div>
+      <div><label>Visit Date</label><input type="date" id="tr-date"></div>
+    </div>
+    <div class="form-row three">
+      <div><label>Symptoms (0–10)</label><div style="display:flex;align-items:center;gap:8px"><input type="range" min="0" max="10" value="5" id="tr-symp" oninput="sv('trs1',this.value)"><div class="slider-val" id="trs1">5</div></div></div>
+      <div><label>Energy (0–10)</label><div style="display:flex;align-items:center;gap:8px"><input type="range" min="0" max="10" value="5" id="tr-energy" oninput="sv('trs2',this.value)"><div class="slider-val" id="trs2">5</div></div></div>
+      <div><label>Sleep (0–10)</label><div style="display:flex;align-items:center;gap:8px"><input type="range" min="0" max="10" value="5" id="tr-sleep" oninput="sv('trs3',this.value)"><div class="slider-val" id="trs3">5</div></div></div>
+    </div>
+    <div><label>Treatment Given</label><input type="text" id="tr-tx" placeholder="e.g. 天麻钩藤饮 + LV3, GB20"></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="addVisitRecord()">+ Add Record</button>
+      <button class="btn btn-secondary" onclick="clearTracker()">↺ Clear</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Trajectory Chart</div>
+    <div class="chart-wrap"><canvas id="trajectoryChart"></canvas></div>
+    <div style="overflow-x:auto"><table class="visit-table" id="visitTable"><thead><tr><th>Date</th><th>Symptoms</th><th>Energy</th><th>Sleep</th><th>Treatment</th></tr></thead><tbody id="visitBody"><tr><td colspan="5" style="text-align:center;padding:16px;color:var(--muted)">No records yet.</td></tr></tbody></table></div>
+  </div>
+</div>
+
+<!-- YI JING -->
+<div id="tab-yijing" class="tab-content">
+  <div class="card">
+    <div class="card-title">☰ Yi Jing & Bazi Constitutional Overlay</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Map patient's Bazi to constitutional TCM tendencies and hexagram treatment emphasis.</p>
+    <div class="bazi-grid">
+      <div class="bazi-cell"><label>Year Pillar 年柱</label><input type="text" id="bz-year" placeholder="甲子"></div>
+      <div class="bazi-cell"><label>Month Pillar 月柱</label><input type="text" id="bz-month" placeholder="丙寅"></div>
+      <div class="bazi-cell"><label>Day Pillar 日柱</label><input type="text" id="bz-day" placeholder="壬申"></div>
+      <div class="bazi-cell"><label>Hour Pillar 时柱</label><input type="text" id="bz-hour" placeholder="庚午"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Day Master Element</label><select id="bz-element"><option value="">Select</option><option value="wood">Wood 木 — Liver dominant</option><option value="fire">Fire 火 — Heart dominant</option><option value="earth">Earth 土 — Spleen dominant</option><option value="metal">Metal 金 — Lung dominant</option><option value="water">Water 水 — Kidney dominant</option></select></div>
+      <div><label>Chart Strength 命格</label><select id="bz-strength"><option>Strong 身强</option><option>Weak 身弱</option><option>Neutral 中和</option></select></div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="generateYiJing()">☰ Constitutional Analysis</button>
+      <button class="btn btn-gold" onclick="castHexagram()">🎲 Cast Hexagram</button>
+    </div>
+  </div>
+  <div id="hexagramDisplay" style="display:none" class="card">
+    <div style="font-size:48px;text-align:center;padding:14px;background:var(--bg);border-radius:10px;border:1px solid var(--border);margin-bottom:9px" id="hexChar"></div>
+    <div id="hexInfo"></div>
+  </div>
+  <div id="yijingResult" style="display:none" class="card"></div>
+</div>
+
+<!-- PATIENT PORTAL -->
+<div id="tab-patient" class="tab-content">
+  <div class="card">
+    <div class="card-title">👤 Patient Self-Assessment / 患者自评</div>
+    <div class="patient-form-section">
+      <h3>Basic Info 基本资料</h3>
+      <div class="form-row"><div><label>Name</label><input type="text" id="pt-name" placeholder="Full name"></div><div><label>DOB</label><input type="date" id="pt-dob"></div></div>
+      <div class="form-row"><div><label>Phone</label><input type="text" id="pt-phone" placeholder="9xxx xxxx"></div><div><label>Referred by</label><input type="text" id="pt-ref" placeholder="Friend / GP"></div></div>
+    </div>
+    <div class="patient-form-section">
+      <h3>Chief Complaint 主诉</h3>
+      <div><label>What brings you in today?</label><textarea id="pt-cc" placeholder="Describe your main issue…"></textarea></div>
+      <div style="margin-top:9px"><label>Duration</label><select id="pt-dur"><option>Just started</option><option>Days</option><option>Weeks</option><option>Months</option><option>Years</option></select></div>
+    </div>
+    <div class="patient-form-section">
+      <h3>⭐ Rate Your Symptoms</h3>
+      <div id="symptomRatings"></div>
+    </div>
+    <div class="patient-form-section">
+      <h3>🌙 Lifestyle Questions 生活习惯</h3>
+      <div class="form-row">
+        <div><label>Sleep</label><select id="pt-sleep"><option>Good</option><option>Fair</option><option>Poor - hard to fall asleep</option><option>Poor - wake frequently</option><option>Early waking</option></select></div>
+        <div><label>Appetite</label><select id="pt-appetite"><option>Good</option><option>Variable</option><option>Poor</option></select></div>
+      </div>
+      <div class="form-row">
+        <div><label>Bowels</label><select id="pt-bowel"><option>Normal</option><option>Loose</option><option>Hard</option><option>Alternating</option></select></div>
+        <div><label>Temperature preference</label><select id="pt-temp"><option>Neither</option><option>Feels cold often 畏寒</option><option>Feels hot often 怕热</option><option>Cold hands/feet</option><option>Night sweats 盗汗</option></select></div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="submitPatientForm()">✅ Submit</button>
+      <button class="btn btn-secondary" onclick="clearPatientForm()">↺ Clear</button>
+    </div>
+    <div id="patientSubmitResult" style="display:none;margin-top:11px"></div>
+  </div>
+</div>
+
+<!-- AI CHAT -->
+<div id="tab-chat" class="tab-content">
+  <div class="card">
+    <div class="card-title">💬 AI Clinical Consultation</div>
+    <div id="apiKeyPanel" style="background:var(--surface2);border:1px solid var(--gold-dim);border-radius:10px;padding:12px;margin-bottom:12px">
+      <div style="font-size:11px;color:var(--gold);font-weight:600;margin-bottom:5px">🔑 API Key (session only — never stored)</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:7px">Get key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--jade)">console.anthropic.com</a>. Enables AI analysis in all tabs.</div>
+      <div style="display:flex;gap:7px"><input type="password" id="apiKeyInput" placeholder="sk-ant-api03-…" style="flex:1;font-family:monospace;font-size:11px"><button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button></div>
+      <div id="apiKeyStatus" style="font-size:10px;margin-top:5px;color:var(--muted)">Status: Not configured</div>
+    </div>
+    <div class="chat-container" id="chatContainer">
+      <div class="msg assistant"><div class="msg-label">ACUHEALTH AI v3</div><div class="msg-bubble">您好！I can help with: Dual diagnosis · Constitution analysis · Visual exam interpretation · Shang Han Lun formulas · Drug-herb interactions · Applied neurology. Please ask your clinical question.</div></div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Ask a clinical question…" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+    </div>
+    <div style="margin-top:7px;font-size:10px;color:var(--muted)">Try: "Pale tongue, weak pulse — constitution type?" · "Constitution treatment for Qi deficiency?" · "Nail ridges + eye dryness — TCM pattern?"</div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── Safe DOM helper ─────────────────────────────────────
+const $ = id => document.getElementById(id);
+const $v = (id, fallback='') => { const el=$(id); return el ? el.value : fallback; };
+const $set = (id, prop, val) => { const el=$(id); if(el) el[prop]=val; };
+const $html = (id, html) => $set(id, 'innerHTML', html);
+const $text = (id, txt) => $set(id, 'textContent', txt);
+const $show = (id, display='block') => { const el=$(id); if(el) el.style.display=display; };
+const $hide = (id) => { const el=$(id); if(el) el.style.display='none'; };
+const $style = (id, css) => { const el=$(id); if(el) el.style.cssText+=css; };
+// ────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════
+// AcuHealth Diagnostic Assistant v3 — Full JavaScript
+// Camera + Constitution + All 12 Modules
+// ══════════════════════════════════════════════════════════
+
+// ── GLOBAL STATE ──────────────────────────────────────────
+let ANTHROPIC_API_KEY = '';
+let chatHistory = [];
+let currentStage = null;
+let drugList = [], herbList = [];
+let visitData = { labels: [], symptom: [], energy: [], sleep: [] };
+let myChart = null;
+let cameraStreams = {}; // active MediaStream per region
+let capturedPhotos = { tongue: [], eyes: [], ears: [], nails: [], face: [] };
+let constitutionResult = null; // stores last constitution calc
+let visualFindingsSummary = '';
+
+// ── SHARED DATA ────────────────────────────────────────────
+const ZONES = ['Head 头部','Face 面部','Neck 颈部','Chest 胸部','Abdomen 腹部','Back 背部','Upper Limbs 上肢','Lower Limbs 下肢','Joints 关节','Skin 皮肤','Genital 生殖','Whole Body 全身'];
+const SYMPTOM_MAP = {
+  'Head 头部': ['Headache 头痛','Dizziness 眩晕','Vertigo 晕眩','Tinnitus 耳鸣','Insomnia 失眠','Memory loss 记忆力差','Blurred vision 视物模糊'],
+  'Face 面部': ['Facial pain 面痛','Eye dryness 眼干','Hearing loss 听力减退','Nasal congestion 鼻塞','Facial spasm 面肌痉挛'],
+  'Neck 颈部': ['Neck stiffness 颈项强','Swollen glands 淋巴结肿','Thyroid 甲状腺'],
+  'Chest 胸部': ['Palpitations 心悸','Chest tightness 胸闷','Shortness of breath 气短','Cough 咳嗽','Wheezing 喘鸣','Chest pain 胸痛'],
+  'Abdomen 腹部': ['Abdominal pain 腹痛','Bloating 腹胀','Nausea 恶心','Vomiting 呕吐','Diarrhoea 腹泻','Constipation 便秘','Poor appetite 纳差','Acid reflux 反酸'],
+  'Back 背部': ['Lower back pain 腰痛','Upper back pain 背痛','Kidney region pain 肾区痛'],
+  'Upper Limbs 上肢': ['Arm pain 手臂痛','Numbness 麻木','Weakness 无力','Tremor 震颤'],
+  'Lower Limbs 下肢': ['Leg pain 腿痛','Knee pain 膝痛','Oedema 水肿','Numbness 麻木','Cold feet 足冷','Cramps 抽筋'],
+  'Joints 关节': ['Joint pain 关节痛','Morning stiffness 晨僵','Swelling 肿胀','Redness 红热'],
+  'Skin 皮肤': ['Rash 皮疹','Itching 瘙痒','Dryness 干燥','Vitiligo 白癜风','Eczema 湿疹'],
+  'Genital 生殖': ['Dysmenorrhoea 痛经','Irregular menses 月经不调','Leucorrhoea 带下','Urinary frequency 尿频','Nocturia 夜尿'],
+  'Whole Body 全身': ['Fatigue 疲劳','Fever 发热','Night sweats 盗汗','Spontaneous sweating 自汗','Weight loss 体重减轻','Oedema 水肿','Chills 恶寒']
+};
+
+const WEST_DDX = {
+  headache: [
+    {name:'Tension-type Headache',cn:'紧张性头痛',prob:72,desc:'Bilateral pressing quality, stress/posture related. Most common.'},
+    {name:'Migraine',cn:'偏头痛',prob:48,desc:'Unilateral pulsating, nausea, photophobia. May have aura.'},
+    {name:'Hypertension',cn:'高血压',prob:35,desc:'Check BP. Occipital AM headache. Refer if >160/100.',urgent:true},
+    {name:'Cervicogenic Headache',cn:'颈源性头痛',prob:30,desc:'Cervical spine origin. Restricted ROM. C2–C3 referred pain.'}
+  ],
+  chest: [
+    {name:'GERD',cn:'胃食管反流',prob:55,desc:'Burning retrosternal, worse post-meals. Lifestyle + PPIs.'},
+    {name:'Angina Pectoris',cn:'心绞痛',prob:40,desc:'Exertional tightness, radiation to arm/jaw. ECG urgent.',urgent:true},
+    {name:'Anxiety/Panic',cn:'焦虑症',prob:38,desc:'Palpitations, tightness, SOB. Exclude cardiac first.'}
+  ],
+  abdomen: [
+    {name:'IBS',cn:'肠易激综合征',prob:58,desc:'Altered bowels + pain. Rome IV criteria. Low-FODMAP.'},
+    {name:'Peptic Ulcer',cn:'消化性溃疡',prob:35,desc:'Epigastric pain. Check H.pylori.'},
+    {name:'Functional Dyspepsia',cn:'功能性消化不良',prob:50,desc:'Postprandial fullness, early satiation. Exclude organic cause.'}
+  ],
+  general: [
+    {name:'Chronic Fatigue Syndrome',cn:'慢性疲劳综合征',prob:38,desc:'Fatigue >6m, unrefreshed sleep, cognitive symptoms.'},
+    {name:'Hypothyroidism',cn:'甲减',prob:32,desc:'Fatigue, weight gain, cold intolerance. Check TSH/FT4.'},
+    {name:'Anaemia',cn:'贫血',prob:28,desc:'Fatigue, pallor, SOB. CBC, iron studies, B12/folate.'}
+  ]
+};
+
+const TCM_DDX = {
+  headache: [
+    {name:'Liver Yang Rising',cn:'肝阳上亢',prob:68,desc:'Distending/throbbing, dizziness, irritability. Wiry rapid pulse.',formula:'天麻钩藤饮',points:'LV3, GB20, GV20, LI4'},
+    {name:'Blood Deficiency',cn:'血虚头痛',prob:45,desc:'Dull headache, worsened by fatigue, pallor. Thready weak pulse.',formula:'四物汤加减',points:'BL17, SP6, ST36, GV20'},
+    {name:'Phlegm Obstruction',cn:'痰浊头痛',prob:38,desc:'Heavy foggy headache, chest oppression, nausea. Greasy coat.',formula:'半夏白术天麻汤',points:'ST40, SP9, PC6, ST36'}
+  ],
+  chest: [
+    {name:'Heart Qi Deficiency',cn:'心气虚',prob:60,desc:'Palpitations, fatigue, SOB. Pale tongue, weak pulse.',formula:'炙甘草汤',points:'HT7, PC6, CV17, BL15, ST36'},
+    {name:'Phlegm-Heart',cn:'痰蒙心窍',prob:42,desc:'Chest oppression, phlegm cough. Greasy coat, slippery pulse.',formula:'瓜蒌薤白半夏汤',points:'PC6, ST40, CV17, CV12'},
+    {name:'Liver Qi Invading Stomach',cn:'肝气犯胃',prob:48,desc:'Epigastric distension, sighing, emotional trigger. Wiry pulse.',formula:'柴胡疏肝散',points:'LV3, PC6, CV12, ST36'}
+  ],
+  abdomen: [
+    {name:'Spleen Qi Deficiency',cn:'脾气虚',prob:70,desc:'Fatigue, poor appetite, loose stools. Pale tooth-marked tongue.',formula:'四君子汤',points:'ST36, SP6, CV12, BL20, BL21'},
+    {name:'Liver-Spleen Disharmony',cn:'肝脾不和',prob:62,desc:'Bloating, alternating stools, emotional trigger. Wiry pulse.',formula:'逍遥散',points:'LV3, GB34, ST36, SP6, CV12'},
+    {name:'Stomach Heat',cn:'胃热',prob:40,desc:'Epigastric burning, thirst, bad breath. Red tongue yellow coat.',formula:'清胃散',points:'ST44, ST25, CV12, LI4'}
+  ],
+  general: [
+    {name:'Qi & Blood Deficiency',cn:'气血两虚',prob:65,desc:'Fatigue, pallor, dizziness, palpitations. Pale thready pulse.',formula:'八珍汤',points:'ST36, SP6, BL17, BL20, GV4'},
+    {name:'Kidney Yin Deficiency',cn:'肾阴虚',prob:50,desc:'Night sweats, tidal fever, tinnitus, low back ache.',formula:'六味地黄丸',points:'KI3, SP6, BL23, KI7, CV4'},
+    {name:'Kidney Yang Deficiency',cn:'肾阳虚',prob:42,desc:'Cold limbs, low back weakness, nocturia. Deep weak pulse.',formula:'金匮肾气丸',points:'KI3, BL23, GV4, CV4, ST36'}
+  ]
+};
+
+// ══════════════════════════════════════════════════════════
+// CAMERA MODULE
+// ══════════════════════════════════════════════════════════
+function switchCam(region, btn) {
+  document.querySelectorAll('.cam-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.cam-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('cam-' + region).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function startCamera(region) {
+  try {
+    if (cameraStreams[region]) stopCamera(region);
+    const constraints = {
+      video: {
+        facingMode: { ideal: region === 'face' || region === 'tongue' || region === 'eyes' ? 'user' : 'environment' },
+        width: { ideal: 1280 }, height: { ideal: 720 }
+      }
+    };
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    cameraStreams[region] = stream;
+    const vid = document.getElementById('vid-' + region);
+    vid.srcObject = stream;
+    vid.play();
+  } catch (e) {
+    alert(`Camera access denied or unavailable: ${e.message}\nYou can use the Upload button instead.`);
+  }
+}
+
+function stopCamera(region) {
+  if (cameraStreams[region]) {
+    cameraStreams[region].getTracks().forEach(t => t.stop());
+    delete cameraStreams[region];
+    const vid = document.getElementById('vid-' + region);
+    vid.srcObject = null;
+  }
+}
+
+function capturePhoto(region) {
+  const vid = document.getElementById('vid-' + region);
+  if (!vid.srcObject) { alert('Start the camera first.'); return; }
+  const canvas = document.getElementById('captureCanvas');
+  canvas.width = vid.videoWidth || 640;
+  canvas.height = vid.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(vid, 0, 0);
+  const dataURL = canvas.toDataURL('image/jpeg', 0.85);
+  addPhoto(region, dataURL);
+}
+
+function uploadPhoto(input, region) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => addPhoto(region, e.target.result);
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function addPhoto(region, dataURL) {
+  capturedPhotos[region].push(dataURL);
+  renderPhotos(region);
+}
+
+function renderPhotos(region) {
+  const grid = document.getElementById('photos-' + region);
+  grid.innerHTML = '';
+  const LABELS = { tongue: '舌', eyes: '目', ears: '耳', nails: '甲', face: '面' };
+  capturedPhotos[region].forEach((src, i) => {
+    const div = document.createElement('div');
+    div.className = 'photo-thumb';
+    div.innerHTML = `<img src="${src}" alt="${region} ${i+1}">
+      <button class="del" onclick="deletePhoto('${region}',${i})" title="Delete">×</button>
+      <div class="photo-label">${LABELS[region]} ${i+1}</div>`;
+    div.querySelector('img').onclick = () => expandPhoto(src);
+    grid.appendChild(div);
+  });
+}
+
+function deletePhoto(region, idx) {
+  capturedPhotos[region].splice(idx, 1);
+  renderPhotos(region);
+}
+
+function expandPhoto(src) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.9);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  overlay.innerHTML = `<img src="${src}" style="max-width:90vw;max-height:90vh;border-radius:8px;object-fit:contain">`;
+  overlay.onclick = () => overlay.remove();
+  document.body.appendChild(overlay);
+}
+
+// ── Visual Findings Analysis (rule-based) ──────────────────
+function analyseVisualFindings() {
+  try {
+  const tb = document.getElementById('vf-tongue-body').value;
+  const tc = document.getElementById('vf-tongue-coat').value;
+  const sc = document.getElementById('vf-sclera').value;
+  const ear = document.getElementById('vf-ear').value;
+  const nc = document.getElementById('vf-nail-color').value;
+  const nq = document.getElementById('vf-nail-quality').value;
+  const cx = document.getElementById('vf-complexion').value;
+  const notes = document.getElementById('vf-notes').value;
+
+  let patterns = [], signs = [], urgentSigns = [];
+
+  // Tongue body
+  const tongueMap = {
+    'pale': { p: 'Qi & Blood Deficiency 气血两虚 / Yang Deficiency 阳虚', col: '#a0b8e0' },
+    'red': { p: 'Heat Pattern 热证 / Yin Deficiency with Empty Heat 阴虚内热', col: '#e05c5c' },
+    'deep-red': { p: 'Blood-Level Heat 营血分热 / Severe Yin Deficiency', col: '#c0405c' },
+    'purple': { p: 'Blood Stasis 血瘀', col: '#9b7ae0' },
+    'dark': { p: 'Blood Stasis + Cold 寒凝血瘀', col: '#7060a0' },
+    'normal': { p: 'Balanced constitution 平和质', col: '#3ecf8e' }
+  };
+  if (tb && tongueMap[tb]) { patterns.push({ label: '舌质', finding: tb, pattern: tongueMap[tb].p, col: tongueMap[tb].col }); signs.push(tb + ' tongue'); }
+
+  const coatMap = {
+    'thin-white': 'Exterior pattern or Normal',
+    'thick-white': 'Cold-Damp accumulation 寒湿',
+    'thin-yellow': 'Early Heat / Wind-Heat invasion',
+    'thick-yellow': 'Damp-Heat 湿热',
+    'greasy': 'Phlegm-Damp 痰湿',
+    'peeled': 'Yin Deficiency 阴虚',
+    'none': 'Severe Yin/Fluid Deficiency',
+    'black': 'Extreme Heat or Cold — serious pattern'
+  };
+  if (tc && coatMap[tc]) { patterns.push({ label: '舌苔', finding: tc, pattern: coatMap[tc], col: '#c9a94e' }); signs.push(tc + ' coat'); }
+
+  // Sclera
+  if (sc === 'yellow') { urgentSigns.push('Yellow sclera → Liver Damp-Heat / Jaundice → URGENT: check LFTs, bilirubin'); }
+  if (sc === 'red-vessels') patterns.push({ label: '白睛', finding: 'Red scleral vessels', pattern: 'Heart Fire / Liver Fire 心肝火旺', col: '#e05c5c' });
+  if (sc === 'pale') patterns.push({ label: '白睛', finding: 'Pale conjunctiva', pattern: 'Blood Deficiency 血虚', col: '#5ab3e0' });
+  if (sc === 'dry') patterns.push({ label: '眼', finding: 'Dry/dull eyes', pattern: 'Liver Blood / Yin Deficiency 肝血阴虚', col: '#c9a94e' });
+  if (sc === 'puffy') patterns.push({ label: '眼睑', finding: 'Puffy eyelids', pattern: 'Kidney / Spleen Qi Deficiency 脾肾气虚', col: '#5ab3e0' });
+
+  // Ear
+  if (ear === 'crease') urgentSigns.push('Earlobe crease (Frank\'s sign) → Cardiovascular risk indicator → Consider cardiac workup');
+  if (ear === 'pale-thin') patterns.push({ label: '耳', finding: 'Pale thin ear', pattern: 'Kidney Deficiency 肾虚', col: '#5ab3e0' });
+  if (ear === 'dark') patterns.push({ label: '耳', finding: 'Dark withered ear', pattern: 'Kidney Jing Exhaustion 肾精衰竭', col: '#7060a0' });
+  if (ear === 'prominent-vein') patterns.push({ label: '耳', finding: 'Auricular vein prominence', pattern: 'Blood Stasis 血瘀', col: '#9b7ae0' });
+
+  // Nails
+  if (nc === 'pale') patterns.push({ label: '甲色', finding: 'Pale nails', pattern: 'Blood / Qi Deficiency 气血虚', col: '#a0b8e0' });
+  if (nc === 'purple-blue') patterns.push({ label: '甲色', finding: 'Purple/blue nails', pattern: 'Blood Stasis / Cold pattern 寒凝血瘀', col: '#9b7ae0' });
+  if (nc === 'yellow') patterns.push({ label: '甲色', finding: 'Yellow nails', pattern: 'Damp-Heat 湿热 / Liver dysfunction', col: '#c9a94e' });
+  if (nc === 'dark') patterns.push({ label: '甲色', finding: 'Dark/black spots', pattern: 'Severe Blood Stasis 血瘀重证', col: '#7060a0' });
+  if (nq === 'ridged') patterns.push({ label: '甲质', finding: 'Vertical ridges', pattern: 'Liver Blood Deficiency 肝血虚 / Aging', col: '#c9a94e' });
+  if (nq === 'brittle') patterns.push({ label: '甲质', finding: 'Brittle/splitting nails', pattern: 'Liver Blood Deficiency 肝血不足', col: '#c9a94e' });
+  if (nq === 'spoon') urgentSigns.push('Spoon-shaped nails (koilonychia) → Iron deficiency anaemia — check CBC, ferritin');
+  if (nq === 'no-lunula') patterns.push({ label: '月牙', finding: 'Absent lunula', pattern: 'Yang Qi Deficiency 阳气不足', col: '#5ab3e0' });
+
+  // Complexion
+  const cxMap = {
+    'pale': 'Qi/Blood/Yang Deficiency 气血阳虚',
+    'red': 'Heat / Yin Deficiency Empty Heat 热证/阴虚',
+    'yellow': 'Spleen Deficiency / Blood Deficiency 脾虚血虚',
+    'dark': 'Kidney Deficiency / Blood Stasis 肾虚血瘀',
+    'green': 'Liver Qi Stagnation / Cold / Blood Stasis 肝郁寒凝血瘀',
+    'white': 'Yang Deficiency / Cold Pattern 阳虚寒证'
+  };
+  if (cx && cxMap[cx]) patterns.push({ label: '面色', finding: cx + ' complexion', pattern: cxMap[cx], col: '#3ecf8e' });
+
+  // Build summary for auto-filling
+  visualFindingsSummary = patterns.map(p => `${p.label}: ${p.finding}`).join('; ') + (notes ? `; ${notes}` : '');
+  document.getElementById('rpt-visual').value = visualFindingsSummary;
+
+  // Render results
+  const res = document.getElementById('visualFindingsResult');
+  res.style.display = 'block';
+  let html = '<div class="card"><div class="card-title">🔍 Visual Examination Analysis / 视诊分析</div>';
+
+  if (urgentSigns.length) {
+    html += `<div style="background:#3d1a1a;border:1px solid var(--red);border-radius:8px;padding:12px;margin-bottom:12px">
+      <div style="color:var(--red);font-weight:600;font-size:12px;margin-bottom:6px">⚠️ URGENT FINDINGS / 紧急发现</div>
+      ${urgentSigns.map(s => `<div style="font-size:12px;color:#f0a0a0;margin-bottom:4px">• ${s}</div>`).join('')}
+    </div>`;
+  }
+
+  if (patterns.length) {
+    html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:12px">';
+    patterns.forEach(p => {
+      html += `<div style="background:var(--surface2);border:1px solid var(--border);border-left:3px solid ${p.col};border-radius:8px;padding:10px">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">${p.label}</div>
+        <div style="font-size:12px;font-weight:600;margin:2px 0">${p.finding}</div>
+        <div style="font-size:11px;color:${p.col}">${p.pattern}</div>
+      </div>`;
+    });
+    html += '</div>';
+
+    // Pattern frequency analysis
+    const pTexts = patterns.map(p => p.pattern);
+    const freqMap = {};
+    pTexts.forEach(p => {
+      if (p.includes('Deficiency') || p.includes('虚')) freqMap['Deficiency 虚'] = (freqMap['Deficiency 虚'] || 0) + 1;
+      if (p.includes('Heat') || p.includes('热')) freqMap['Heat 热'] = (freqMap['Heat 热'] || 0) + 1;
+      if (p.includes('Stasis') || p.includes('瘀')) freqMap['Blood Stasis 血瘀'] = (freqMap['Blood Stasis 血瘀'] || 0) + 1;
+      if (p.includes('Damp') || p.includes('湿')) freqMap['Damp 湿'] = (freqMap['Damp 湿'] || 0) + 1;
+      if (p.includes('Liver') || p.includes('肝')) freqMap['Liver 肝'] = (freqMap['Liver 肝'] || 0) + 1;
+      if (p.includes('Kidney') || p.includes('肾')) freqMap['Kidney 肾'] = (freqMap['Kidney 肾'] || 0) + 1;
+    });
+    const topPatterns = Object.entries(freqMap).sort((a,b) => b[1]-a[1]).slice(0,3);
+    if (topPatterns.length) {
+      html += '<div style="background:var(--gold-dim);border:1px solid var(--gold);border-radius:8px;padding:11px;margin-bottom:10px">';
+      html += '<div style="font-size:11px;color:var(--gold);font-weight:600;margin-bottom:6px">🌿 Dominant Visual Patterns / 视诊主要证型</div>';
+      topPatterns.forEach(([k,v]) => {
+        html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <div style="font-size:12px;min-width:150px">${k}</div>
+          <div style="flex:1;background:var(--border);border-radius:3px;height:5px"><div style="height:100%;background:var(--gold);border-radius:3px;width:${Math.min(100, v*33)}%"></div></div>
+          <div style="font-size:11px;color:var(--gold)">${v} signs</div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+  } else {
+    html += '<div class="section-note">Please select visual findings above to generate analysis.</div>';
+  }
+  html += `<div style="font-size:11px;color:var(--muted);padding:8px;background:var(--surface2);border-radius:6px;margin-top:8px">📋 Visual findings auto-saved to Report tab and will be included in the final Dual Diagnosis analysis.</div>`;
+  html += '</div>';
+  res.innerHTML = html;
+  } catch(_e){ console.warn("[AcuHealth] analyseVisualFindings:", _e.message); }
+}
+
+async function analyseWithAICamera() {
+  if (!ANTHROPIC_API_KEY) { alert('Please save your API key in the AI Chat tab first.'); return; }
+  const allPhotos = Object.entries(capturedPhotos).filter(([_, photos]) => photos.length > 0);
+  if (!allPhotos.length) { alert('Please capture or upload at least one photo first.'); return; }
+  const res = document.getElementById('visualFindingsResult');
+  res.style.display = 'block';
+  res.innerHTML = '<div class="card"><div style="text-align:center;padding:20px"><div class="spinner"></div><div style="margin-top:8px;color:var(--muted);font-size:12px">Sending images to AI for TCM analysis…</div></div></div>';
+
+  try {
+    const contentArr = [];
+    // Add one photo per region (first captured)
+    for (const [region, photos] of allPhotos) {
+      if (photos.length > 0) {
+        const b64 = photos[0].split(',')[1];
+        const mt = photos[0].startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+        contentArr.push({ type: 'image', source: { type: 'base64', media_type: mt, data: b64 } });
+        contentArr.push({ type: 'text', text: `Above image: ${region.toUpperCase()} (${region === 'tongue' ? '舌诊' : region === 'eyes' ? '目诊' : region === 'ears' ? '耳诊' : region === 'nails' ? '甲诊' : '面诊'})` });
+      }
+    }
+    contentArr.push({ type: 'text', text: `You are an expert TCM physician at AcuHealth Medical Center Singapore. Analyse these clinical images using traditional TCM visual diagnostic (望诊) principles. For each image, provide:
+1. Key visual findings (colour, texture, shape, moisture)
+2. TCM pattern implications (证型)
+3. Constitution type indicators (体质)
+4. Any urgent Western medicine findings to flag
+5. Suggested formula adjustments based on visual signs
+6. Brief Chinese summary 中文小结
+Be specific and clinically precise. Format clearly with headers per image region.` });
+
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1500, messages: [{ role: 'user', content: contentArr }] })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error.message);
+    const reply = (d.content && d.content[0] && d.content[0].text ? d.content[0].text : 'No response');
+    res.innerHTML = `<div class="card"><div class="card-title">🤖 AI Visual Diagnosis / AI视诊分析</div><div style="font-size:12px;line-height:1.8;white-space:pre-wrap">${reply}</div></div>`;
+    visualFindingsSummary = 'AI visual analysis completed — see Camera tab for details';
+    document.getElementById('rpt-visual').value = visualFindingsSummary;
+  } catch(e) {
+    res.innerHTML = `<div class="card"><div style="color:var(--red);font-size:12px">⚠️ ${e.message}</div></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// CONSTITUTION MODULE (Wang Qi 9 Types)
+// ══════════════════════════════════════════════════════════
+const CONSTITUTION_TYPES = [
+  { id: 'balanced', cn: '平和质', en: 'Balanced', color: '#3ecf8e',
+    desc: 'Healthy, energetic, well-adapted. Good resistance to illness. Ideal constitution.',
+    formula: 'No correction needed. Maintain with lifestyle balance.',
+    points: 'CV4 关元, ST36 足三里, GV14 大椎 (seasonal maintenance)',
+    foods: 'Varied balanced diet. Seasonal eating. Avoid extremes.',
+    questions: [
+      'Do you have abundant energy throughout the day?',
+      'Is your complexion rosy and lustrous?',
+      'Do you sleep well and wake refreshed?',
+      'Is your digestion smooth with regular bowels?',
+      'Do you adapt well to seasonal changes?'
+    ]
+  },
+  { id: 'qi-def', cn: '气虚质', en: 'Qi Deficiency', color: '#a0b8e0',
+    desc: 'Fatigue, weak voice, SOB on exertion, easy sweating, frequent colds. Tongue pale, pulse weak.',
+    formula: '补中益气汤 / 四君子汤 / 玉屏风散',
+    points: 'ST36 足三里, CV6 气海, CV4 关元, GV4 命门, BL20 脾俞',
+    foods: 'Yam 山药, dates 大枣, rice porridge 粥, chicken, ginseng 人参 (mild).',
+    questions: [
+      'Do you tire easily with minimal exertion?',
+      'Do you have a weak or low voice?',
+      'Do you sweat easily with little activity?',
+      'Do you catch colds or infections frequently?',
+      'Do you feel breathless climbing stairs?'
+    ]
+  },
+  { id: 'yang-def', cn: '阳虚质', en: 'Yang Deficiency', color: '#5ab3e0',
+    desc: 'Cold intolerance, cold limbs, prefers warmth, loose stools, nocturia. Pale moist tongue, deep slow pulse.',
+    formula: '金匮肾气丸 / 右归丸 / 附子理中丸',
+    points: 'CV4 关元, GV4 命门, KI3 太溪, BL23 肾俞, ST36 足三里',
+    foods: 'Ginger 姜, leek 韭菜, lamb 羊肉, walnut 核桃, longan 龙眼. Avoid cold raw foods.',
+    questions: [
+      'Do you feel cold more than others in the same environment?',
+      'Do your hands and feet often feel cold?',
+      'Do you prefer hot drinks and dislike cold weather?',
+      'Do you have frequent nocturia (waking to urinate at night)?',
+      'Do you have loose stools or diarrhoea especially in the morning?'
+    ]
+  },
+  { id: 'yin-def', cn: '阴虚质', en: 'Yin Deficiency', color: '#e05c5c',
+    desc: 'Dry mouth/throat, night sweats, heat sensation in palms/soles/chest (five centre heat), tidal fever. Red tongue little coat, thready rapid pulse.',
+    formula: '六味地黄丸 / 左归丸 / 知柏地黄丸',
+    points: 'KI3 太溪, SP6 三阴交, BL23 肾俞, KI7 复溜, CV4 关元',
+    foods: 'Pear 梨, mulberry 桑椹, lily bulb 百合, black sesame 黑芝麻, black wood ear 黑木耳. Avoid hot spicy foods.',
+    questions: [
+      'Do you often have a dry mouth or throat especially at night?',
+      'Do you experience night sweats?',
+      'Do your palms, soles, or chest feel hot?',
+      'Do you tend to feel hot in the afternoons?',
+      'Is your stool often dry and hard?'
+    ]
+  },
+  { id: 'phlegm-damp', cn: '痰湿质', en: 'Phlegm-Damp', color: '#c9a94e',
+    desc: 'Overweight, greasy skin, heavy sensation, chest fullness, phlegm, greasy tongue coat, slippery pulse. Prone to metabolic syndrome.',
+    formula: '二陈汤 / 参苓白术散 / 温胆汤',
+    points: 'ST40 丰隆, SP9 阴陵泉, SP3 太白, CV12 中脘, ST36 足三里',
+    foods: 'Job\'s tears 薏仁, adzuki bean 红豆, white radish 萝卜, lotus leaf 荷叶. Avoid oily, sweet, alcohol.',
+    questions: [
+      'Do you tend to have a large body frame or be overweight?',
+      'Do you frequently cough up phlegm or feel phlegm in the throat?',
+      'Do you feel heavy, lethargic, or have "foggy brain"?',
+      'Is your skin or scalp oily?',
+      'Do you have a tendency to sweat profusely with a sticky feeling?'
+    ]
+  },
+  { id: 'damp-heat', cn: '湿热质', en: 'Damp-Heat', color: '#e08c3e',
+    desc: 'Acne, oily skin, bitter taste, heavy yellow discharge, loose malodorous stools. Yellow greasy tongue coat, rapid slippery pulse.',
+    formula: '龙胆泻肝汤 / 茵陈蒿汤 / 甘露消毒丹',
+    points: 'LV3 太冲, GB34 阳陵泉, SP9 阴陵泉, ST44 内庭, LI11 曲池',
+    foods: 'Bitter gourd 苦瓜, mung bean 绿豆, lotus root 莲藕, cucumber 黄瓜. Avoid alcohol, hot spicy, deep fried.',
+    questions: [
+      'Do you frequently have acne, pimples, or oily skin?',
+      'Do you experience bitter taste in the mouth or bad breath?',
+      'Do you have heavy, sticky, malodorous stools?',
+      'Do you feel heavy in the body especially after eating?',
+      'Are your eyes often red or feel gritty?'
+    ]
+  },
+  { id: 'blood-stasis', cn: '血瘀质', en: 'Blood Stasis', color: '#9b7ae0',
+    desc: 'Dark complexion, dark lips, purple tongue or petechiae, easy bruising, fixed stabbing pain. Choppy or wiry pulse.',
+    formula: '血府逐瘀汤 / 桃红四物汤 / 丹参饮',
+    points: 'SP10 血海, BL17 膈俞, LV3 太冲, PC6 内关, ST36 足三里',
+    foods: 'Black fungus 黑木耳, turmeric 姜黄, hawthorn 山楂, rose flower 玫瑰花. Avoid cold congealing foods.',
+    questions: [
+      'Does your face, lips, or gums appear dark or dusky?',
+      'Do you bruise easily or have visible varicose veins?',
+      'Do you experience fixed, stabbing, or boring pain?',
+      'Do women have dark clotted menstrual blood or severe dysmenorrhoea?',
+      'Do you notice dark spots on the skin (age spots, petechiae)?'
+    ]
+  },
+  { id: 'qi-stagnation', cn: '气郁质', en: 'Qi Stagnation', color: '#a78bfa',
+    desc: 'Emotional repression, depression, anxiety, frequent sighing, chest/hypochondriac fullness, poor sleep. Wiry pulse.',
+    formula: '逍遥散 / 柴胡疏肝散 / 越鞠丸',
+    points: 'LV3 太冲, PC6 内关, GB34 阳陵泉, CV17 膻中, HT7 神门',
+    foods: 'Jasmine flower 茉莉花, citrus peel 陈皮, turmeric 郁金, rose 玫瑰. Regular aerobic exercise critical.',
+    questions: [
+      'Do you feel down, depressed, or emotionally low frequently?',
+      'Are you prone to anxiety or excessive worry?',
+      'Do you frequently sigh or feel a lump in the throat?',
+      'Do you experience chest or rib-side distension or tightness?',
+      'Are you sensitive to stress and prone to mood swings?'
+    ]
+  },
+  { id: 'special-diathesis', cn: '特禀质', en: 'Special Diathesis (Allergic)', color: '#f59e0b',
+    desc: 'Allergic constitution — prone to hayfever, asthma, urticaria, eczema, food allergies. Often from inherited deficiency.',
+    formula: '玉屏风散 / 消风散 / 过敏煎 (抗过敏方)',
+    points: 'LI4 合谷, LI11 曲池, SP6 三阴交, ST36 足三里, BL13 肺俞',
+    foods: 'Avoid known allergens. Build immunity with astragalus 黄芪, ganoderma 灵芝. Caution: introduce new foods slowly.',
+    questions: [
+      'Do you suffer from hayfever, allergic rhinitis, or asthma?',
+      'Do you frequently develop hives, eczema, or skin allergies?',
+      'Do you have food allergies or drug sensitivities?',
+      'Are your symptoms triggered by specific seasons, foods, or environments?',
+      'Do family members have similar allergic conditions?'
+    ]
+  }
+];
+
+function initConstitution() {
+  const container = document.getElementById('constSections');
+  CONSTITUTION_TYPES.forEach((ct, ci) => {
+    const section = document.createElement('div');
+    section.style.cssText = `background:var(--surface2);border:1px solid var(--border);border-left:3px solid ${ct.color};border-radius:10px;padding:14px;margin-bottom:10px`;
+    section.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="font-size:14px;font-family:'Noto Serif SC',serif;color:${ct.color};font-weight:600">${ct.cn}</div>
+        <div style="font-size:12px;color:var(--muted)">${ct.en}</div>
+        <div id="ct-score-${ct.id}" style="margin-left:auto;font-size:11px;color:${ct.color};font-weight:600">0%</div>
+      </div>`;
+    ct.questions.forEach((q, qi) => {
+      section.innerHTML += `
+        <div style="margin-bottom:8px">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">${qi+1}. ${q}</div>
+          <div style="display:flex;gap:4px">
+            ${['Never 无','Rarely 少','Sometimes 有时','Often 经常','Always 总是'].map((opt, oi) =>
+              `<label style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px;text-align:center;font-size:10px;cursor:pointer">
+                <input type="radio" name="ct-${ci}-${qi}" value="${oi}" style="display:none" onchange="updateConstScore()"> ${opt}
+              </label>`
+            ).join('')}
+          </div>
+        </div>`;
+    });
+    container.appendChild(section);
+  });
+  // Style radio selection
+  document.addEventListener('change', e => {
+    if (e.target.type === 'radio' && e.target.name.startsWith('ct-')) {
+      const labels = e.target.closest('div.d-flex, div').querySelectorAll('label');
+      // handled via updateConstScore
+    }
+  });
+}
+
+function updateConstScore() {
+  CONSTITUTION_TYPES.forEach((ct, ci) => {
+    let total = 0, max = ct.questions.length * 4;
+    ct.questions.forEach((_, qi) => {
+      const checked = document.querySelector(`input[name="ct-${ci}-${qi}"]:checked`);
+      if (checked) total += parseInt(checked.value);
+    });
+    const pct = Math.round((total / max) * 100);
+    const el = document.getElementById(`ct-score-${ct.id}`);
+    if (el) el.textContent = pct + '%';
+  });
+}
+
+function calcConstitution() {
+  try {
+  const scores = {};
+  CONSTITUTION_TYPES.forEach((ct, ci) => {
+    let total = 0, max = ct.questions.length * 4;
+    ct.questions.forEach((_, qi) => {
+      const checked = document.querySelector(`input[name="ct-${ci}-${qi}"]:checked`);
+      if (checked) total += parseInt(checked.value);
+    });
+    scores[ct.id] = Math.round((total / max) * 100);
+  });
+
+  // Sort by score
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const primary = sorted[0];
+  const secondary = sorted.filter(([_,s]) => s >= 40 && _ !== primary[0]).slice(0,2);
+
+  const primaryType = CONSTITUTION_TYPES.find(c => c.id === primary[0]);
+  constitutionResult = { primary: primaryType, primaryScore: primary[1], secondary: secondary, scores: scores };
+
+  // Auto-fill report tab
+  const constDesc = `${primaryType.cn} ${primaryType.en} (${primary[1]}%)${secondary.length ? ' + ' + secondary.map(([id,s]) => (function(){var t=CONSTITUTION_TYPES.find(function(c){return c.id===id});return t?t.cn:'';})() + ` (${s}%)`).join(', ') : ''}`;
+  document.getElementById('rpt-constitution').value = constDesc;
+
+  renderConstitutionResult(constitutionResult);
+  } catch(_e){ console.warn("[AcuHealth] calcConstitution:", _e.message); }
+}
+
+function renderConstitutionResult(result) {
+  const el = document.getElementById('constitutionResult');
+  el.style.display = 'block';
+  const pt = result.primary;
+  let html = `
+    <div class="card" style="border-left:4px solid ${pt.color}">
+      <div class="card-title">🧬 Constitution Analysis / 体质分析结果</div>
+      <div style="text-align:center;padding:14px;background:var(--bg);border-radius:10px;margin-bottom:14px">
+        <div style="font-size:28px;font-family:'Noto Serif SC',serif;color:${pt.color};font-weight:700">${pt.cn}</div>
+        <div style="font-size:16px;color:var(--muted);margin-top:2px">${pt.en} Constitution</div>
+        <div style="font-size:24px;font-weight:700;color:${pt.color};margin-top:6px">${result.primaryScore}%</div>
+        <div style="font-size:11px;color:var(--muted)">Primary Constitutional Score</div>
+      </div>`;
+
+  // Score bars for all types
+  html += '<div style="margin-bottom:14px"><div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">ALL CONSTITUTION SCORES</div>';
+  CONSTITUTION_TYPES.forEach(ct => {
+    const s = result.scores[ct.id] || 0;
+    html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+      <div style="min-width:80px;font-size:10px;color:${ct.color}">${ct.cn}</div>
+      <div style="flex:1;background:var(--border);border-radius:3px;height:5px">
+        <div style="height:100%;background:${ct.color};border-radius:3px;width:${s}%;transition:width .8s"></div>
+      </div>
+      <div style="min-width:30px;font-size:10px;color:${ct.color};text-align:right">${s}%</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Primary type details
+  html += `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:8px">PRIMARY CONSTITUTION DETAILS / 主要体质详情</div>
+      <div style="margin-bottom:8px"><span style="font-size:10px;color:var(--muted)">CHARACTERISTICS 特征:</span><br><span style="font-size:12px">${pt.desc}</span></div>
+      <div style="margin-bottom:8px"><span style="font-size:10px;color:var(--muted)">BASE FORMULA 基础方:</span><br><strong style="color:var(--gold)">${pt.formula}</strong></div>
+      <div style="margin-bottom:8px"><span style="font-size:10px;color:var(--muted)">KEY ACUPOINTS 关键穴位:</span><br><strong style="color:var(--jade)">${pt.points}</strong></div>
+      <div><span style="font-size:10px;color:var(--muted)">DIETARY GUIDANCE 饮食调摄:</span><br><span style="font-size:12px">${pt.foods}</span></div>
+    </div>`;
+
+  if (result.secondary.length) {
+    html += '<div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:6px">SECONDARY CONSTITUTIONS</div>';
+    result.secondary.forEach(([id, score]) => {
+      const st = CONSTITUTION_TYPES.find(c => c.id === id);
+      if (st) html += `<div style="background:var(--surface2);border:1px solid var(--border);border-left:3px solid ${st.color};border-radius:8px;padding:10px;margin-bottom:7px">
+        <div style="font-size:13px;color:${st.color};font-weight:600">${st.cn} ${st.en} — ${score}%</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">${st.desc}</div>
+        <div style="font-size:11px;color:var(--gold);margin-top:3px">${st.formula}</div>
+      </div>`;
+    });
+  }
+
+  html += `<div style="margin-top:10px;font-size:11px;color:var(--muted);padding:8px;background:var(--surface2);border-radius:6px">
+    ✅ Constitution analysis saved — will be integrated into Dual Diagnosis final analysis and Report. 体质分析结果已自动整合到双轨诊断报告中。
+  </div></div>`;
+
+  el.innerHTML = html;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function calcConstitutionAI() {
+  if (!ANTHROPIC_API_KEY) { alert('Please save your API key in the AI Chat tab first.'); return; }
+  calcConstitution(); // run basic first
+  const scores = constitutionResult ? constitutionResult.scores : {};
+  const visualData = visualFindingsSummary || 'Not assessed';
+  const age = document.getElementById('ct-age').value;
+  const sex = document.getElementById('ct-sex').value;
+
+  const prompt = `TCM Constitution Analysis for patient: Age ${age}, Sex ${sex}.
+Constitution questionnaire scores (0–100%): ${Object.entries(scores).map(([k,v])=>`${k}:${v}%`).join(', ')}.
+Visual exam findings: ${visualData}.
+Provide comprehensive TCM constitution analysis:
+1. Primary and secondary constitution types with clinical rationale
+2. How visual signs (tongue, eyes, nails, complexion) confirm the constitution
+3. Specific formula recommendations with modification rationale
+4. Acupuncture protocol for constitutional correction
+5. Detailed dietary and lifestyle prescriptions 
+6. Seasonal health precautions
+7. Integration with any ongoing medical conditions
+8. 中文总结 Chinese summary
+Be specific, evidence-based, and clinically actionable.`;
+
+  const el = document.getElementById('constitutionResult');
+  el.style.display = 'block';
+  el.innerHTML = el.innerHTML + '<div class="card" id="aiConstResult"><div style="text-align:center;padding:20px"><div class="spinner"></div><div style="margin-top:8px;color:var(--muted);font-size:12px">AI generating constitution analysis…</div></div></div>';
+
+  try {
+    const reply = await callAI(prompt);
+    document.getElementById('aiConstResult').innerHTML = `<div class="card-title">🤖 AI Constitution Analysis / AI体质分析</div><div style="font-size:12px;line-height:1.8;white-space:pre-wrap">${reply}</div>`;
+  } catch(e) {
+    document.getElementById('aiConstResult').innerHTML = `<div style="color:var(--red);font-size:12px">⚠️ ${e.message}</div>`;
+  }
+}
+
+function clearConstitution() {
+  try {
+  document.querySelectorAll('[name^="ct-"]').forEach(r => r.checked = false);
+  CONSTITUTION_TYPES.forEach(ct => {
+    const el = document.getElementById(`ct-score-${ct.id}`);
+    if (el) el.textContent = '0%';
+  });
+  document.getElementById('constitutionResult').style.display = 'none';
+  constitutionResult = null;
+  } catch(_e){ console.warn("[AcuHealth] clearConstitution:", _e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// DUAL DIAGNOSIS WITH CONSTITUTION INTEGRATION
+// ══════════════════════════════════════════════════════════
+function initDual() {
+  const zb = document.getElementById('dualZoneButtons');
+  ZONES.forEach(z => {
+    const b = document.createElement('div'); b.className = 'zone-btn'; b.textContent = z;
+    b.onclick = () => { b.classList.toggle('active'); updateDualSymptoms(); };
+    zb.appendChild(b);
+  });
+  updateDualSymptoms();
+}
+
+function updateDualSymptoms() {
+  const activeZones = [...document.querySelectorAll('#dualZoneButtons .zone-btn.active')].map(b => b.textContent);
+  const sc = document.getElementById('dualSymptomChips'); sc.innerHTML = '';
+  let symptoms = [];
+  activeZones.forEach(z => { if (SYMPTOM_MAP[z]) symptoms.push(...SYMPTOM_MAP[z]); });
+  if (!symptoms.length) symptoms = Object.values(SYMPTOM_MAP).flat().slice(0, 24);
+  [...new Set(symptoms)].forEach(s => {
+    const c = document.createElement('div'); c.className = 'chip'; c.textContent = s;
+    c.onclick = () => c.classList.toggle('selected');
+    sc.appendChild(c);
+  });
+}
+
+function runDualDiagnosis() {
+  try {
+  const cc = document.getElementById('d-cc').value;
+  const syms = [...document.querySelectorAll('#dualSymptomChips .chip.selected')].map(c => c.textContent);
+  if (!cc && !syms.length) { alert('Please enter chief complaint or select symptoms.'); return; }
+  const txt = (cc + ' ' + syms.join(' ')).toLowerCase();
+  let key = 'general';
+  if (txt.includes('head') || txt.includes('dizz') || txt.includes('tinnit') || txt.includes('头痛') || txt.includes('眩晕')) key = 'headache';
+  else if (txt.includes('chest') || txt.includes('palpit') || txt.includes('胸') || txt.includes('心')) key = 'chest';
+  else if (txt.includes('abdom') || txt.includes('nausea') || txt.includes('腹') || txt.includes('bowel') || txt.includes('bloat')) key = 'abdomen';
+  const wPool = [...WEST_DDX[key]].sort((a,b) => (b.prob+Math.random()*10)-(a.prob+Math.random()*10)).slice(0, 3);
+  const tPool = [...TCM_DDX[key]].sort((a,b) => (b.prob+Math.random()*10)-(a.prob+Math.random()*10)).slice(0, 3);
+
+  document.getElementById('westCards').innerHTML = '';
+  document.getElementById('tcmCards').innerHTML = '';
+  wPool.forEach((c,i) => document.getElementById('westCards').appendChild(buildCondCard(c, i, 'western')));
+  tPool.forEach((c,i) => document.getElementById('tcmCards').appendChild(buildCondCard(c, i, 'tcm')));
+
+  // Constitution integration
+  const constDiv = document.getElementById('constitutionSummaryInDual');
+  const constContent = document.getElementById('constitutionSummaryContent');
+  if (constitutionResult) {
+    constDiv.style.display = 'block';
+    const pt = constitutionResult.primary;
+    constContent.innerHTML = `
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
+          <div style="flex:1;min-width:200px">
+            <div style="font-size:16px;color:${pt.color};font-family:'Noto Serif SC',serif;font-weight:600">${pt.cn} — ${pt.en}</div>
+            <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">${pt.desc}</div>
+            <div style="font-size:11px;margin-bottom:5px"><span style="color:var(--muted)">Constitution modifies treatment:</span></div>
+            <div style="font-size:11px;color:var(--gold)">Formula adjustment: <strong>${pt.formula}</strong></div>
+            <div style="font-size:11px;color:var(--jade);margin-top:3px">Add to acupoints: <strong>${pt.points.split(',').slice(0,3).join(', ')}</strong></div>
+            ${visualFindingsSummary ? `<div style="font-size:11px;color:var(--muted);margin-top:6px">Visual exam: ${visualFindingsSummary}</div>` : ''}
+          </div>
+          <div style="min-width:140px">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Constitution Profile</div>
+            ${constitutionResult.secondary.length ? constitutionResult.secondary.map(([id,s]) => {
+              const st = CONSTITUTION_TYPES.find(c=>c.id===id);
+              return `<div style="font-size:11px;color:${st?st.color:"#8b949e"}">${st?st.cn:""} ${s}%</div>`;
+            }).join('') : '<div style="font-size:11px;color:var(--muted)">Single dominant type</div>'}
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--purple-dim);border:1px solid var(--purple);border-radius:8px;padding:10px;font-size:12px;color:#d4c0f0;line-height:1.6">
+        <strong style="color:var(--purple)">🧬 Constitution-Integrated Recommendation:</strong><br>
+        The ${pt.en} constitution predisposes to ${pt.desc.split('.')[0].toLowerCase()}. Treatment should address both the presenting pattern AND the constitutional root. ${pt.foods.split('.')[0]}.
+      </div>`;
+    window._lastConstitution = pt.cn + ' ' + pt.en;
+  } else {
+    constDiv.style.display = 'none';
+  }
+
+  document.getElementById('dualMeta').textContent = `Age: ${document.getElementById('d-age').value||'?'} · ${document.getElementById('d-sex').value||'?'} · ${document.getElementById('d-dur').value||'?'} · ${new Date().toLocaleString('en-SG')}`;
+  const hasUrgent = wPool.some(c => c.urgent);
+  document.getElementById('dualRec').innerHTML = `${hasUrgent ? '<strong style="color:var(--red)">⚠️ URGENT: Red-flag diagnosis present — rule out serious pathology immediately.</strong><br><br>' : ''}
+    <strong style="color:var(--blue)">${wPool.length} Western differentials</strong> and <strong style="color:var(--gold)">${tPool.length} TCM patterns</strong> identified.
+    ${constitutionResult ? `<strong style="color:var(--purple)">Constitution (${constitutionResult.primary.cn})</strong> integrated into final analysis — modify formulas accordingly.` : ''}
+    ${visualFindingsSummary ? `<strong style="color:var(--jade)">Visual exam findings</strong> included: ${visualFindingsSummary}.` : ''}
+    <br><em style="color:var(--muted)">此为临床参考，请结合完整检查与判断。</em>`;
+
+  document.getElementById('dualResultArea').style.display = 'block';
+  document.getElementById('dualResultArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => document.querySelectorAll('.prob-fill').forEach(el => el.style.width = el.dataset.w), 100);
+  window._lastDxWest = wPool; window._lastDxTCM = tPool;
+  window._lastPatient = { name: '', age: document.getElementById('d-age').value, sex: document.getElementById('d-sex').value, cc };
+  } catch(_e){ console.warn("[AcuHealth] runDualDiagnosis:", _e.message); }
+}
+
+function buildCondCard(cond, i, type) {
+  const card = document.createElement('div');
+  card.className = 'condition-card ' + (type==='tcm'?'tcm':'') + (cond.urgent?' urgent':'');
+  const prob = Math.round(cond.prob + (Math.random()*8-4));
+  card.innerHTML = `<div class="cond-top"><div><div class="cond-name">${i+1}. ${cond.name}</div><div class="cond-cn">${cond.cn}</div></div>
+    <div class="prob-bar-wrap"><div class="prob-bar"><div class="prob-fill" style="width:0%" data-w="${prob}%"></div></div><div class="prob-pct">${prob}%</div></div></div>
+    <div class="cond-desc">${cond.desc}</div>
+    ${cond.formula ? `<div style="font-size:10px;margin-top:5px"><span style="color:var(--gold)">Rx: </span>${cond.formula} &nbsp;<span style="color:var(--jade)">Pts: </span>${cond.points}</div>` : ''}
+    <div><span class="tag ${type==='tcm'?'tag-tcm':'tag-western'}">${type==='tcm'?'TCM 中医':'Western 西医'}</span>${cond.urgent?'<span class="tag tag-urgent">⚠️ URGENT</span>':''}</div>`;
+  return card;
+}
+
+function clearDual() {
+  try {
+  document.getElementById('d-cc').value = ''; document.getElementById('d-age').value = '';
+  document.querySelectorAll('#dualZoneButtons .zone-btn.active, #dualSymptomChips .chip.selected').forEach(e => e.classList.remove('active','selected'));
+  document.getElementById('dualResultArea').style.display = 'none';
+  updateDualSymptoms();
+  } catch(_e){ console.warn("[AcuHealth] clearDual:", _e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// FIVE ELEMENTS
+// ══════════════════════════════════════════════════════════
+const ELEMENTS = {
+  fire: { name:'Fire 火', cn:'心 Heart · 小肠 Small Intestine', color:'#e05c5c', season:'Summer 夏', emotion:'Joy/Excess joy 喜', climate:'Heat 热',
+    organs:'Heart 心, Pericardium 心包, Small Intestine 小肠', meridians:'HT 手少阴, PC 手厥阴, SI 手太阳, SJ 手少阳',
+    excess:'Restlessness 心烦, Insomnia 失眠, Mania 狂躁, Palpitations 心悸, Mouth ulcers 口疮',
+    deficiency:'Fatigue 神疲, Pale face 面色无华, Palpitations 心悸, Anxiety 焦虑, Poor memory 记忆力差',
+    formulas:'炙甘草汤 (HT Qi/Blood Def) · 天王补心丹 (HT Yin Def) · 黄连阿胶汤 (HT Fire) · 温胆汤 (Phlegm-Fire)',
+    yuan:'HT7 神门 · PC7 大陵' },
+  wood: { name:'Wood 木', cn:'肝 Liver · 胆 Gallbladder', color:'#3ecf8e', season:'Spring 春', emotion:'Anger/Frustration 怒', climate:'Wind 风',
+    organs:'Liver 肝, Gallbladder 胆', meridians:'LV 足厥阴, GB 足少阳',
+    excess:'Headache 头痛, Dizziness 眩晕, Hypertension 高血压, Irritability 易怒, Rib pain 胁痛',
+    deficiency:'Visual disturbance 视物模糊, Dry eyes 目干, Numbness 麻木, Muscle cramps 痉挛',
+    formulas:'逍遥散 (LV Qi Stagnation) · 天麻钩藤饮 (LV Yang Rising) · 一贯煎 (LV Yin Def) · 龙胆泻肝汤 (LV Fire)',
+    yuan:'LV3 太冲 · GB40 丘墟' },
+  earth: { name:'Earth 土', cn:'脾 Spleen · 胃 Stomach', color:'#c9a94e', season:'Late Summer 长夏', emotion:'Worry/Pensiveness 思', climate:'Dampness 湿',
+    organs:'Spleen 脾, Stomach 胃', meridians:'SP 足太阴, ST 足阳明',
+    excess:'Bloating 腹胀, Nausea 恶心, Heaviness 身重, Phlegm-damp 痰湿',
+    deficiency:'Fatigue 疲倦, Poor appetite 纳差, Loose stools 便溏, Prolapse 下垂, Oedema 水肿',
+    formulas:'四君子汤 (SP Qi Def) · 参苓白术散 (SP Qi+Damp) · 理中丸 (SP Yang Def) · 补中益气汤 (Middle Qi Sinking)',
+    yuan:'SP3 太白 · ST42 冲阳' },
+  metal: { name:'Metal 金', cn:'肺 Lung · 大肠 Large Intestine', color:'#a0b8e0', season:'Autumn 秋', emotion:'Grief/Sadness 悲忧', climate:'Dryness 燥',
+    organs:'Lung 肺, Large Intestine 大肠', meridians:'LU 手太阴, LI 手阳明',
+    excess:'Cough 咳嗽, Wheezing 喘, Constipation 便秘, Skin inflammation 皮肤炎',
+    deficiency:'SOB 气短, Weak voice 声低, Sweating 自汗, Dry skin 皮肤干, Susceptibility to colds 易感冒',
+    formulas:'补肺汤 (LU Qi Def) · 沙参麦冬汤 (LU Yin Def) · 定喘汤 (Wheezing) · 麦门冬汤 (LU Dryness)',
+    yuan:'LU9 太渊 · LI4 合谷' },
+  water: { name:'Water 水', cn:'肾 Kidney · 膀胱 Bladder', color:'#5ab3e0', season:'Winter 冬', emotion:'Fear 恐', climate:'Cold 寒',
+    organs:'Kidney 肾, Bladder 膀胱', meridians:'KI 足少阴, BL 足太阳',
+    excess:'Oedema 水肿, Urinary problems 排尿异常, Fear/phobia 恐惧',
+    deficiency:'Tinnitus 耳鸣, Hearing loss 听力减退, Low back weakness 腰膝酸软, Hair loss 脱发, Nocturia 夜尿',
+    formulas:'六味地黄丸 (KI Yin Def) · 金匮肾气丸 (KI Yang Def) · 右归丸 (KI Yang+Jing) · 左归丸 (KI Yin+Jing)',
+    yuan:'KI3 太溪 · BL64 京骨' }
+};
+
+function showElement(key) {
+  try {
+  const e = ELEMENTS[key]; if (!e) return;
+  document.getElementById('elemDetail').innerHTML = `<div class="elem-info-card">
+    <h3 style="color:${e.color}">${e.name} <span style="font-size:13px">${e.cn}</span></h3>
+    <div class="elem-section"><div class="elem-section-title">Season · Emotion · Climate</div>
+      <span class="etag" style="border-color:${e.color};color:${e.color}">${e.season}</span><span class="etag">${e.emotion}</span><span class="etag">${e.climate}</span></div>
+    <div class="elem-section"><div class="elem-section-title">Organs / Meridians</div><div style="font-size:11px;color:var(--muted)">${e.organs}<br>${e.meridians}</div></div>
+    <div class="elem-section"><div class="elem-section-title" style="color:var(--red)">Excess 实证</div><div style="font-size:11px;color:#f0c0c0">${e.excess}</div></div>
+    <div class="elem-section"><div class="elem-section-title" style="color:var(--jade)">Deficiency 虚证</div><div style="font-size:11px;color:#c0f0d0">${e.deficiency}</div></div>
+    <div class="elem-section"><div class="elem-section-title">Key Formulas 方剂</div><div style="font-size:11px;color:var(--gold)">${e.formulas}</div></div>
+    <div class="elem-section"><div class="elem-section-title">Yuan-Source Points 原穴</div><div style="font-size:12px;color:var(--jade);font-weight:600">${e.yuan}</div></div>
+  </div>`;
+  } catch(_e){ console.warn("[AcuHealth] showElement:", _e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// TONGUE & PULSE
+// ══════════════════════════════════════════════════════════
+function initTP() {
+  const TBODY = [{icon:'🔴',lbl:'Red 红'},{icon:'🟣',lbl:'Purple 紫'},{icon:'⬜',lbl:'Pale 淡'},{icon:'🔵',lbl:'Dark 暗'},{icon:'🌊',lbl:'Swollen 胖'},{icon:'✂️',lbl:'Thin 瘦'},{icon:'〰️',lbl:'Teeth-marked 齿'},{icon:'🩸',lbl:'Cracked 裂'},{icon:'💧',lbl:'Moist 润'},{icon:'🏜️',lbl:'Dry 干'}];
+  const TCOAT = [{icon:'⬜',lbl:'White thin 薄白'},{icon:'🔲',lbl:'White thick 厚白'},{icon:'🟡',lbl:'Yellow thin 薄黄'},{icon:'🟧',lbl:'Yellow thick 厚黄'},{icon:'⬛',lbl:'Black/Grey 黑灰'},{icon:'🪞',lbl:'Peeled 剥落'},{icon:'💧',lbl:'Greasy 腻'},{icon:'✨',lbl:'None 无苔'}];
+  ['tpBodyGrid','tpCoatGrid'].forEach((id, gi) => {
+    const arr = gi === 0 ? TBODY : TCOAT;
+    const el = document.getElementById(id);
+    arr.forEach(item => {
+      const d = document.createElement('div'); d.className = 'tongue-opt';
+      d.innerHTML = `<div class="icon">${item.icon}</div><div class="lbl">${item.lbl}</div>`;
+      d.onclick = () => { el.querySelectorAll('.tongue-opt').forEach(x => x.classList.remove('selected')); d.classList.add('selected'); };
+      el.appendChild(d);
+    });
+  });
+  ['Swollen 胖','Deviated 歪','Trembling 颤','Stiff 强'].forEach(s => addChipTo('tpShapeChips', s));
+  const PULSES = ['Floating 浮','Sinking 沉','Slow 迟','Rapid 数','Wiry 弦','Slippery 滑','Thready 细','Choppy 涩','Tight 紧','Faint 微'];
+  PULSES.forEach(p => {
+    ['pulseL','pulseR'].forEach(id => { const o = document.createElement('option'); o.value = o.textContent = p; document.getElementById(id).appendChild(o); });
+  });
+  ['Irregular 结代','Knotted 结','Intermittent 代'].forEach(s => addChipTo('pulseQChips', s));
+}
+
+function addChipTo(cid, text) {
+  const c = document.createElement('div'); c.className = 'chip'; c.textContent = text;
+  c.onclick = () => c.classList.toggle('selected');
+  document.getElementById(cid).appendChild(c);
+}
+
+function interpretTP() {
+  try {
+  const body = (function(){var e=document.querySelector('#tpBodyGrid .tongue-opt.selected');return e&&e.querySelector('.lbl')?e.querySelector('.lbl').textContent:'';})();
+  const coat = (function(){var e=document.querySelector('#tpCoatGrid .tongue-opt.selected');return e&&e.querySelector('.lbl')?e.querySelector('.lbl').textContent:'';})();
+  const pL = document.getElementById('pulseL').value; const pR = document.getElementById('pulseR').value;
+  let pattern = 'Requires full clinical assessment', formula = 'Consult TCM module', points = 'See Five Elements tab', path = '';
+  const b = body.toLowerCase(), c = coat.toLowerCase(), pl = pL.toLowerCase(), pr = pR.toLowerCase();
+  if (b.includes('red') && c.includes('yellow') && pl.includes('wiry')) { pattern = 'Liver Yang Rising 肝阳上亢'; formula = '天麻钩藤饮'; points = 'LV3, GB20, GV20, LI4'; path = 'Liver Yin insufficient → Yang rises upward'; }
+  else if (b.includes('pale') && (pl.includes('thready') || pr.includes('thready'))) { pattern = 'Qi & Blood Deficiency 气血两虚'; formula = '八珍汤'; points = 'ST36, SP6, BL17, BL20'; path = 'Spleen failing to generate Blood'; }
+  else if (b.includes('red') && c.includes('peeled')) { pattern = 'Yin Deficiency Empty Heat 阴虚内热'; formula = '六味地黄丸'; points = 'KI3, SP6, BL23, KI7, CV4'; path = 'Yin fluid depleted → Empty heat rises'; }
+  else if (c.includes('greasy') && (pl.includes('slippery') || pr.includes('slippery'))) { pattern = 'Phlegm-Dampness 痰湿内阻'; formula = '二陈汤'; points = 'ST40, SP9, CV12, SP3'; path = 'Spleen fails to transform → Phlegm-Damp accumulates'; }
+  else if (b.includes('purple')) { pattern = 'Blood Stasis 血瘀'; formula = '血府逐瘀汤'; points = 'SP10, BL17, LV3, PC6'; path = 'Prolonged Qi stagnation → Blood stasis'; }
+  const res = document.getElementById('tpResult'); res.style.display = 'block';
+  res.innerHTML = `<div class="card"><div class="card-title">🌿 Pattern Diagnosis / 证型</div>
+    <div style="background:var(--surface2);border:1px solid var(--gold-dim);border-radius:10px;padding:14px">
+      <div style="font-size:17px;font-family:'Noto Serif SC',serif;color:var(--gold);margin-bottom:9px">${pattern}</div>
+      <div style="margin-bottom:7px"><span style="color:var(--muted);font-size:10px">TONGUE</span><br><span style="font-size:12px">Body: ${body||'—'} · Coat: ${coat||'—'}</span></div>
+      <div style="margin-bottom:7px"><span style="color:var(--muted);font-size:10px">PULSE</span><br><span style="font-size:12px">L: ${pL||'—'} · R: ${pR||'—'}</span></div>
+      ${path?`<div style="margin-bottom:7px"><span style="color:var(--muted);font-size:10px">PATHOMECHANISM</span><br><span style="font-size:11px;color:var(--muted)">${path}</span></div>`:''}
+      <div style="margin-bottom:7px"><span style="color:var(--muted);font-size:10px">FORMULA 方剂</span><br><strong style="color:var(--gold)">${formula}</strong></div>
+      <div><span style="color:var(--muted);font-size:10px">ACUPOINTS 穴位</span><br><strong style="color:var(--jade)">${points}</strong></div>
+    </div></div>`;
+  } catch(_e){ console.warn("[AcuHealth] interpretTP:", _e.message); }
+}
+
+async function interpretTPwithAI() {
+  if (!ANTHROPIC_API_KEY) { alert('Please save your API key first.'); return; }
+  const body = (function(){var e=document.querySelector('#tpBodyGrid .tongue-opt.selected');return e&&e.querySelector('.lbl')?e.querySelector('.lbl').textContent:'Not selected';})();
+  const coat = (function(){var e=document.querySelector('#tpCoatGrid .tongue-opt.selected');return e&&e.querySelector('.lbl')?e.querySelector('.lbl').textContent:'Not selected';})();
+  const prompt = `TCM pattern differentiation: Tongue body: ${body}, Coat: ${coat}, Left pulse: ${document.getElementById('pulseL').value}, Right pulse: ${document.getElementById('pulseR').value}. Provide: 1) Pattern 2) Pathomechanism 3) Formula + herbs 4) Acupoints 5) Chinese summary.`;
+  const res = document.getElementById('tpResult'); res.style.display = 'block';
+  res.innerHTML = '<div class="card"><div style="text-align:center;padding:18px"><div class="spinner"></div></div></div>';
+  try { const r = await callAI(prompt); res.innerHTML = `<div class="card"><div class="card-title">🤖 AI Pattern Analysis</div><div style="font-size:12px;line-height:1.7;white-space:pre-wrap">${r}</div></div>`; }
+  catch(e) { res.innerHTML = `<div class="card"><div style="color:var(--red);font-size:12px">⚠️ ${e.message}</div></div>`; }
+}
+
+// ══════════════════════════════════════════════════════════
+// NEUROLOGY
+// ══════════════════════════════════════════════════════════
+const CN = [
+  {n:'CN I',name:'Olfactory 嗅神经',sign:'Anosmia',tcm:'LU channel, Wei Qi'},
+  {n:'CN II',name:'Optic 视神经',sign:'Visual loss / field defect',tcm:'LV Blood & Yin def'},
+  {n:'CN III',name:'Oculomotor 动眼神经',sign:'Ptosis / diplopia',tcm:'LV Wind, Phlegm obstruction'},
+  {n:'CN IV',name:'Trochlear 滑车神经',sign:'Diplopia (down-in)',tcm:'LV & GB imbalance'},
+  {n:'CN V',name:'Trigeminal 三叉神经',sign:'Facial pain / numbness',tcm:'ST channel, Wind-Cold'},
+  {n:'CN VI',name:'Abducens 外展神经',sign:'Lateral gaze palsy',tcm:'Phlegm blocking orifices'},
+  {n:'CN VII',name:'Facial 面神经',sign:"Facial palsy / Bell's",tcm:'Wind invasion, channel obstruction'},
+  {n:'CN VIII',name:'Vestibulocochlear 前庭蜗神经',sign:'Tinnitus / vertigo / hearing',tcm:'KI Yin/Yang def, LV Yang rising'},
+  {n:'CN IX',name:'Glossopharyngeal 舌咽神经',sign:'Dysphagia / taste loss',tcm:'ST & SP channel pathology'},
+  {n:'CN X',name:'Vagus 迷走神经',sign:'Hoarseness / dysautonomia',tcm:'LU & SP Qi involvement'},
+  {n:'CN XI',name:'Accessory 副神经',sign:'SCM / trapezius weakness',tcm:'GB channel, sinew issues'},
+  {n:'CN XII',name:'Hypoglossal 舌下神经',sign:'Tongue deviation / dysarthria',tcm:'HT & SP channel, Blood stasis'}
+];
+
+function initNeuro() {
+  const g = document.getElementById('nerveGrid');
+  CN.forEach(cn => {
+    const d = document.createElement('div'); d.className = 'nerve-card';
+    d.innerHTML = `<h4>${cn.n} — ${cn.name}</h4><p>${cn.sign}</p>`;
+    d.onclick = () => d.classList.toggle('selected');
+    g.appendChild(d);
+  });
+}
+
+function runNeuroAnalysis() {
+  try {
+  const sel = CN.filter((_,i) => (function(){var el=document.querySelectorAll('.nerve-card')[i];return el?el.classList.contains('selected'):false;})());
+  const res = document.getElementById('neuroResult'); res.style.display = 'block';
+  if (!sel.length) { res.innerHTML = '<div class="card"><div class="section-note">No cranial nerve findings selected.</div></div>'; return; }
+  const rows = sel.map(cn => `<tr><td><strong>${cn.n}</strong></td><td>${cn.name}</td><td>${cn.sign}</td><td style="color:var(--gold)">${cn.tcm}</td></tr>`).join('');
+  res.innerHTML = `<div class="card"><div class="card-title">🧠 Neuro-TCM Mapping</div>
+    <div style="overflow-x:auto"><table class="visit-table"><thead><tr><th>Nerve</th><th>Name</th><th>Sign</th><th>TCM Correlation</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${sel.some(c=>c.n==='CN VIII')?'<div style="margin-top:8px;padding:9px;background:var(--gold-dim);border-radius:6px;font-size:11px;color:var(--gold)">CN VIII: KI3 太溪, BL23 肾俞, GB2 听会, SI19 听宫, SJ17 翳风. Formula: 益气聪明汤</div>':''}
+    ${sel.some(c=>c.n==='CN VII')?'<div style="margin-top:8px;padding:9px;background:var(--jade-dim);border-radius:6px;font-size:11px;color:var(--jade)">CN VII: ST4, ST6, GB14, LI4, LV3, ST36. Acupuncture within 3 months optimal.</div>':''}
+  </div>`;
+  } catch(_e){ console.warn("[AcuHealth] runNeuroAnalysis:", _e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// SHANG HAN LUN
+// ══════════════════════════════════════════════════════════
+const SHL = [
+  {cn:'太阳',en:'Taiyang',desc:'Exterior Cold — floating pulse, chills, fever',color:'#5ab3e0',
+   syms:['Aversion to cold 恶寒','Fever 发热','Headache 头痛','No sweating 无汗','Sweating 有汗','Body aches 身痛','Stiff neck 项强'],
+   formulas:[{sym:['No sweating 无汗','Body aches 身痛'],f:'麻黄汤',u:'Wind-Cold excess, tight pulse'},{sym:['Sweating 有汗'],f:'桂枝汤',u:'Wind-Cold deficiency, floating weak'},{sym:['Stiff neck 项强'],f:'葛根汤',u:'Taiyang with neck/back stiffness'}]},
+  {cn:'阳明',en:'Yangming',desc:'Interior Heat — surging pulse, high fever, sweating',color:'#e05c5c',
+   syms:['High fever 壮热','Profuse sweat 大汗','Thirst 口渴','Constipation 便秘','Tidal fever 潮热','Abdominal fullness 腹满'],
+   formulas:[{sym:['High fever 壮热','Thirst 口渴'],f:'白虎汤',u:'Channel heat — Four Bigs'},{sym:['Constipation 便秘','Abdominal fullness 腹满'],f:'大承气汤',u:'Organ heat, dry stool'}]},
+  {cn:'少阳',en:'Shaoyang',desc:'Half-exterior/interior — alternating chills/fever',color:'#3ecf8e',
+   syms:['Alternating fever-chills 寒热往来','Bitter taste 口苦','Hypochondrial fullness 胁满','Nausea 恶心','Wiry pulse 弦脉'],
+   formulas:[{sym:['Alternating fever-chills 寒热往来'],f:'小柴胡汤',u:'Classic Shaoyang harmoniser'},{sym:['Hypochondrial fullness 胁满','Constipation 便秘'],f:'大柴胡汤',u:'Shaoyang + Yangming'}]},
+  {cn:'太阴',en:'Taiyin',desc:'Spleen Cold-Damp — loose stools, vomiting',color:'#c9a94e',
+   syms:['Abdominal fullness 腹满','Vomiting 呕吐','Diarrhoea 腹泻','No thirst 口不渴','Cold limbs 四肢冷'],
+   formulas:[{sym:['Abdominal fullness 腹满','Diarrhoea 腹泻'],f:'理中丸',u:'Warms middle, tonifies SP'},{sym:['Cold limbs 四肢冷'],f:'四逆汤',u:'Critical Yang collapse'}]},
+  {cn:'少阴',en:'Shaoyin',desc:'Heart-Kidney deficiency — somnolence, cold collapse',color:'#a0b8e0',
+   syms:['Somnolence 但欲寐','Cold limbs 四肢逆冷','Minute pulse 脉微','Sore throat 咽痛','Restlessness 心烦'],
+   formulas:[{sym:['Somnolence 但欲寐','Cold limbs 四肢逆冷'],f:'四逆汤',u:'Yang collapse'},{sym:['Restlessness 心烦','Sore throat 咽痛'],f:'黄连阿胶汤',u:'Shaoyin heat, KI-HT disharmony'}]},
+  {cn:'厥阴',en:'Jueyin',desc:'Terminal Yin — heat above, cold below',color:'#9b7ae0',
+   syms:['Wasting thirst 消渴','Qi rushing up 气上撞心','Vomiting 呕吐','Diarrhoea 腹泻','Mixed hot-cold 寒热错杂'],
+   formulas:[{sym:['Wasting thirst 消渴','Vomiting 呕吐'],f:'乌梅丸',u:'Jueyin master formula'},{sym:['Mixed hot-cold 寒热错杂'],f:'半夏泻心汤',u:'Mixed cold-heat, epigastric fullness'}]}
+];
+
+function initSHL() {
+  const g = document.getElementById('stageGrid');
+  SHL.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'stage-card';
+    d.innerHTML = `<div class="stage-cn" style="color:${s.color}">${s.cn}</div><div style="font-size:13px;font-weight:600">${s.en}</div><div class="stage-en">${s.desc.substring(0,50)}…</div>`;
+    d.onclick = () => { document.querySelectorAll('.stage-card').forEach(c=>c.classList.remove('active')); d.classList.add('active'); currentStage=i; showStageSymptoms(i); };
+    g.appendChild(d);
+  });
+}
+
+function showStageSymptoms(i) {
+  const s = SHL[i];
+  document.getElementById('stageSymTitle').textContent = `${s.cn} ${s.en} — Select Key Symptoms`;
+  const sc = document.getElementById('stageSymChips'); sc.innerHTML = '';
+  s.syms.forEach(sym => {
+    const c = document.createElement('div'); c.className = 'chip'; c.textContent = sym;
+    c.onclick = () => c.classList.toggle('selected');
+    sc.appendChild(c);
+  });
+  document.getElementById('stageSymptomCard').style.display = 'block';
+  document.getElementById('formulaResult').style.display = 'none';
+}
+
+function lookupFormula() {
+  try {
+  if (currentStage === null) return;
+  const s = SHL[currentStage];
+  const sel = [...document.querySelectorAll('#stageSymChips .chip.selected')].map(c=>c.textContent);
+  let best = s.formulas[0], bestScore = 0;
+  s.formulas.forEach(f => { const sc = f.sym.filter(sym=>sel.some(sl=>sl.includes(sym.split(' ')[0]))).length; if(sc>bestScore){bestScore=sc;best=f;} });
+  const fr = document.getElementById('formulaResult'); fr.style.display = 'block';
+  fr.innerHTML = `<div class="card" style="border-left:4px solid ${s.color}">
+    <div class="card-title">📖 Formula Recommendation</div>
+    <div style="font-size:20px;font-family:'Noto Serif SC',serif;color:${s.color};margin-bottom:7px">${best.f}</div>
+    <div style="font-size:12px;margin-bottom:7px">${best.u}</div>
+    <div style="font-size:11px;color:var(--muted)">Stage: <strong style="color:${s.color}">${s.cn} ${s.en}</strong> · Symptoms matched: ${bestScore}/${best.sym.length}</div>
+    <div style="margin-top:9px;padding:9px;background:var(--surface2);border-radius:7px;font-size:11px;color:var(--muted)">⚕️ Modify based on full 辨证论治. Confirm with tongue and pulse findings.</div>
+  </div>`;
+  } catch(_e){ console.warn("[AcuHealth] lookupFormula:", _e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// REPORT
+// ══════════════════════════════════════════════════════════
+function generateReport() {
+  try {
+  const f = function(id){var el=document.getElementById(id);return el?el.value:'';};
+  const prev = window._lastDxTCM ? window._lastDxTCM.map(d=>`${d.name} (${d.cn})`).join('; ') : '—';
+  const constInfo = window._lastConstitution || f('rpt-constitution') || '—';
+  document.getElementById('reportPreviewWrap').style.display = 'block';
+  document.getElementById('reportPreview').innerHTML = `
+    <h2>仁康中医诊疗中心<br>AcuHealth TCM Medical Center</h2>
+    <div class="sub">Blk 472 Tampines Street 44 #01-57 Singapore 520472 · Tel: 6781 0626 · 门诊记录</div>
+    <h3>Patient Information 患者资料</h3>
+    <p><strong>Name:</strong> ${f('rpt-name')||'[Name]'} &emsp; <strong>Date:</strong> ${f('rpt-date')||new Date().toLocaleDateString()} &emsp; <strong>Visit No.:</strong> ${f('rpt-visit')||'1'}</p>
+    <h3>Chief Complaint 主诉</h3><p>${f('rpt-cc')||'[Chief complaint]'}</p>
+    <h3>Visual Examination Summary 视诊摘要</h3>
+    <p>${f('rpt-visual')||'Not performed'}</p>
+    <h3>TCM Constitution / 体质</h3>
+    <p><strong>${constInfo}</strong></p>
+    <h3>Diagnosis 诊断</h3>
+    <p><strong>Western:</strong> ${f('rpt-west')||'[Western Dx]'}</p>
+    <p><strong>TCM Pattern:</strong> ${f('rpt-pattern')||'[TCM Pattern]'}</p>
+    ${prev!=='—'?`<p><em>AI differential: ${prev}</em></p>`:''}
+    <h3>Treatment Plan 治疗方案</h3>
+    <p><strong>Formula 方剂:</strong> ${f('rpt-formula')||'[Formula]'}</p>
+    <p><strong>Acupoints 穴位:</strong> ${f('rpt-points')||'[Acupoints]'}</p>
+    <h3>Medical Advice 医嘱</h3><p>${f('rpt-notes')||'Follow lifestyle recommendations as discussed.'}</p>
+    <h3>Follow-up 复诊</h3><p>${f('rpt-next')||'TBC'}</p>
+    <div style="margin-top:20px;padding-top:10px;border-top:1px solid #ccc;font-size:10px;color:#888">Generated by AcuHealth Diagnostic Assistant v3 · Camera + Constitution Analysis · Practitioner review required · 此报告需经医师审核</div>`;
+  } catch(_e){ console.warn("[AcuHealth] generateReport:", _e.message); }
+}
+
+function printReport() {
+  const c = (function(){var el=document.getElementById('reportPreview');return el?el.innerHTML:null;})();
+  if (!c) { alert('Generate report first.'); return; }
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>AcuHealth Report</title><style>body{font-family:'Noto Serif SC',serif;font-size:13px;line-height:1.8;padding:28px;max-width:700px;margin:0 auto}h2{font-size:17px;text-align:center;color:#1a5c40}h3{font-size:13px;color:#1a5c40;margin:12px 0 5px;border-left:3px solid #c9a94e;padding-left:7px}.sub{text-align:center;font-size:10px;color:#666;border-bottom:2px solid #1a5c40;padding-bottom:7px;margin-bottom:14px}p{margin-bottom:5px}</style></head><body>${c}</body></html>`);
+  w.document.close(); w.print();
+}
+
+// ══════════════════════════════════════════════════════════
+// DRUG-HERB
+// ══════════════════════════════════════════════════════════
+const COMMON_HERBS = ['丹参 Danshen','三七 Sanqi','当归 Danggui','黄芪 Huangqi','甘草 Gancao','生地 Shengdi','川芎 Chuanxiong','白芍 Baishao','柴胡 Chaihu','黄连 Huanglian','大黄 Dahuang','附子 Fuzi'];
+const INTERACTIONS = {
+  'warfarin':{'丹参 Danshen':'⚠️ HIGH: Danshen potentiates anticoagulation. Serious bleeding risk.','三七 Sanqi':'⚠️ MODERATE: Anti-platelet properties. Monitor INR.','大黄 Dahuang':'⚠️ MODERATE: May alter Warfarin gut metabolism.','甘草 Gancao':'ℹ️ MINOR: Prolonged use may affect potassium/anticoagulation.'},
+  'metformin':{'黄芪 Huangqi':'ℹ️ MINOR: Additive hypoglycaemic effect. Monitor BGL.'},
+  'digoxin':{'甘草 Gancao':'⚠️ HIGH: Liquorice-induced hypokalaemia potentiates Digoxin toxicity.','丹参 Danshen':'⚠️ HIGH: Increases Digoxin levels. Risk of toxicity.'},
+  'aspirin':{'丹参 Danshen':'⚠️ MODERATE: Additive anti-platelet.','三七 Sanqi':'⚠️ MODERATE: Additive anti-platelet.','川芎 Chuanxiong':'⚠️ MODERATE: Anti-platelet properties.'},
+};
+
+function initDH() {
+  COMMON_HERBS.forEach(h => {
+    const c = document.createElement('div'); c.className = 'chip gold-chip'; c.textContent = h;
+    c.onclick = () => c.classList.toggle('selected');
+    document.getElementById('commonHerbChips').appendChild(c);
+  });
+}
+
+function addDrug(){
+  try {const v=document.getElementById('drugInput').value.trim();if(!v)return;drugList.push(v);document.getElementById('drugInput').value='';renderDHL();  } catch(_e){ console.warn("[AcuHealth] addDrug:", _e.message); }
+}
+function addHerb(){
+  try {const v=document.getElementById('herbInput').value.trim();if(!v)return;herbList.push(v);document.getElementById('herbInput').value='';renderDHL();  } catch(_e){ console.warn("[AcuHealth] addHerb:", _e.message); }
+}
+function renderDHL(){
+  try {
+  document.getElementById('drugList').innerHTML=drugList.map((d,i)=>`<span class="drug-tag">${d}<span class="remove" onclick="drugList.splice(${i},1);renderDHL()">×</span></span>`).join('');
+  document.getElementById('herbList').innerHTML=herbList.map((h,i)=>`<span class="drug-tag" style="border-color:var(--gold);color:var(--gold)">${h}<span class="remove" onclick="herbList.splice(${i},1);renderDHL()">×</span></span>`).join('');
+  } catch(_e){ console.warn("[AcuHealth] renderDHL:", _e.message); }
+}
+function clearDH(){
+  try {drugList=[];herbList=[];document.getElementById('drugList').innerHTML='';document.getElementById('herbList').innerHTML='';document.getElementById('interactionResult').innerHTML='';document.querySelectorAll('#commonHerbChips .chip.selected').forEach(c=>c.classList.remove('selected'));  } catch(_e){ console.warn("[AcuHealth] clearDH:", _e.message); }
+}
+
+function checkInteractions(){
+  try {
+  [...document.querySelectorAll('#commonHerbChips .chip.selected')].map(c=>c.textContent).forEach(h=>{if(!herbList.includes(h))herbList.push(h);});
+  renderDHL();
+  const res=document.getElementById('interactionResult');res.innerHTML='';let found=false;
+  drugList.forEach(drug=>{const dk=drug.toLowerCase().replace(/[^a-z]/g,'');
+    Object.keys(INTERACTIONS).forEach(key=>{if(dk.includes(key)){herbList.forEach(herb=>{const hk=Object.keys(INTERACTIONS[key]).find(k=>herb.includes(k.split(' ')[0]));if(hk){found=true;const sev=INTERACTIONS[key][hk].startsWith('⚠️ HIGH')?'warn':'ok';res.innerHTML+=`<div class="interaction-result ${sev}"><strong>${drug} × ${herb}</strong><br>${INTERACTIONS[key][hk]}</div>`;}})}});
+  });
+  if(!found&&(drugList.length||herbList.length))res.innerHTML='<div class="interaction-result ok">✅ No known interactions found. Consult pharmacist for comprehensive review. 未发现已知相互作用。</div>';
+  if(!drugList.length&&!herbList.length)res.innerHTML='<div class="section-note">Add medications and herbs above.</div>';
+  } catch(_e){ console.warn("[AcuHealth] checkInteractions:", _e.message); }
+}
+
+async function checkInteractionsAI(){
+  if(!ANTHROPIC_API_KEY){alert('Please save API key first.');return}
+  [...document.querySelectorAll('#commonHerbChips .chip.selected')].map(c=>c.textContent).forEach(h=>{if(!herbList.includes(h))herbList.push(h);});
+  const prompt=`Drug-herb interaction analysis:\nWestern drugs: ${drugList.join(', ')||'none'}\nTCM herbs: ${herbList.join(', ')||'none'}\nProvide: interaction severity, mechanism, clinical management for each combination. Clinically specific.`;
+  const res=document.getElementById('interactionResult');res.innerHTML='<div style="text-align:center;padding:16px"><div class="spinner"></div></div>';
+  try{const r=await callAI(prompt);res.innerHTML=`<div class="card"><div class="card-title">🤖 AI Interaction Analysis</div><div style="font-size:12px;line-height:1.7;white-space:pre-wrap">${r}</div></div>`;}
+  catch(e){res.innerHTML=`<div class="interaction-result warn">⚠️ ${e.message}</div>`;}
+}
+
+// ══════════════════════════════════════════════════════════
+// TRACKER
+// ══════════════════════════════════════════════════════════
+function initTracker() {
+  const td = document.getElementById('tr-date');
+  if(td) td.value = new Date().toISOString().split('T')[0];
+  // renderChart called separately from onload after Chart.js confirmed loaded
+}
+function addVisitRecord(){
+  try {
+  const d=document.getElementById('tr-date').value||new Date().toISOString().split('T')[0];
+  const sym=document.getElementById('tr-symp').value;const en=document.getElementById('tr-energy').value;const sl=document.getElementById('tr-sleep').value;const tx=document.getElementById('tr-tx').value;
+  visitData.labels.push(d);visitData.symptom.push(parseInt(sym));visitData.energy.push(parseInt(en));visitData.sleep.push(parseInt(sl));
+  const tb=document.getElementById('visitBody');if(visitData.labels.length===1)tb.innerHTML='';
+  tb.innerHTML+=`<tr><td>${d}</td><td>${sym}/10</td><td>${en}/10</td><td>${sl}/10</td><td style="font-size:10px">${tx||'—'}</td></tr>`;
+  renderChart();
+  } catch(_e){ console.warn("[AcuHealth] addVisitRecord:", _e.message); }
+}
+function renderChart(){
+  try {
+    const canvasEl = document.getElementById('trajectoryChart');
+    if (!canvasEl) return;
+    if (typeof Chart === 'undefined') { setTimeout(renderChart, 500); return; }
+    const ctx = canvasEl.getContext('2d');
+    if(myChart){ try{myChart.destroy();}catch(e){} }
+    myChart=new Chart(ctx,{type:'line',data:{labels:visitData.labels,datasets:[
+      {label:'Symptoms',data:visitData.symptom,borderColor:'#e05c5c',backgroundColor:'rgba(224,92,92,.1)',tension:.3,fill:true},
+      {label:'Energy',data:visitData.energy,borderColor:'#3ecf8e',backgroundColor:'rgba(62,207,142,.1)',tension:.3,fill:true},
+      {label:'Sleep',data:visitData.sleep,borderColor:'#c9a94e',backgroundColor:'rgba(201,169,78,.1)',tension:.3,fill:true}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#e6edf3',font:{size:10}}}},scales:{y:{min:0,max:10,ticks:{color:'#8b949e'},grid:{color:'#2a3548'}},x:{ticks:{color:'#8b949e'},grid:{color:'#2a3548'}}}}});
+  } catch(e) { console.warn('[AcuHealth] Chart render:', e.message); }
+}
+function clearTracker(){
+  try {visitData={labels:[],symptom:[],energy:[],sleep:[]};document.getElementById('visitBody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:14px;color:var(--muted)">No records yet.</td></tr>';renderChart();  } catch(_e){ console.warn("[AcuHealth] clearTracker:", _e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// YI JING
+// ══════════════════════════════════════════════════════════
+const YIJING_CONST = {
+  wood:{title:'Wood 木型体质',cn:'肝胆体质',traits:'Athletic, competitive, prone to Liver Qi stagnation, headaches, tendon issues.',formula:'逍遥散 · 柴胡 key herb',preventive:'Regular aerobic exercise, manage stress/anger, avoid alcohol, spring detox.'},
+  fire:{title:'Fire 火型体质',cn:'心小肠体质',traits:'Expressive, prone to Heart issues, insomnia, anxiety, hypertension.',formula:'天王补心丹 · 炒枣仁, 柏子仁',preventive:'Meditation, cooling foods, avoid overwork, summer protection.'},
+  earth:{title:'Earth 土型体质',cn:'脾胃体质',traits:'Nurturing, tendency to weight gain, Spleen Qi deficiency, phlegm-damp.',formula:'参苓白术散 · 白术, 茯苓 key',preventive:'Regular meals, light exercise, avoid cold/raw food.'},
+  metal:{title:'Metal 金型体质',cn:'肺大肠体质',traits:'Precise, pale complexion, prone to Lung Qi deficiency, skin conditions, grief.',formula:'补肺汤 · 黄芪, 防风',preventive:'Breathing exercises, Ping Shuai Gong Qigong, autumn protection.'},
+  water:{title:'Water 水型体质',cn:'肾膀胱体质',traits:'Deep, conservative energy, Kidney deficiency, bone issues, fear.',formula:'六味地黄丸 or 金匮肾气丸 base',preventive:'Adequate rest, winter protection, warm lower back, avoid overwork.'}
+};
+const HEXAGRAMS=[{n:1,cn:'乾',name:'Qian — Creative',elem:'Metal',tcm:'Strong Yang. Tendency to inflammation, hypertension.',tx:'Tonify Yin, clear heat. LU9, KI3, SP6.'},{n:2,cn:'坤',name:'Kun — Receptive',elem:'Earth',tcm:'Spleen dominant. Tendency to dampness, phlegm.',tx:'Strengthen Spleen. ST36, SP3, CV12.'},{n:11,cn:'泰',name:'Tai — Peace',elem:'Balance',tcm:'Heaven-Earth harmony. Good prognosis. Balanced.',tx:'Maintain balance. CV4, GV4, ST36.'},{n:29,cn:'坎',name:'Kan — Water',elem:'Water',tcm:'Kidney dominant. Depth. KI deficiency tendency.',tx:'Tonify KI. KI3, BL23, GV4, CV4.'},{n:30,cn:'离',name:'Li — Fire',elem:'Fire',tcm:'Heart dominant. Clarity. Heart heat, insomnia tendency.',tx:'Clear HT fire. HT7, PC7, GV24.'},{n:64,cn:'未济',name:'Weiji — Incomplete',elem:'Water-Fire',tcm:'Heart-Kidney disharmony. Insomnia + low back weakness.',tx:'黄连阿胶汤. KI3, HT7, SP6, BL23.'}];
+
+function generateYiJing(){
+  try {
+  const elem=document.getElementById('bz-element').value;if(!elem){alert('Select Day Master Element.');return}
+  const c=YIJING_CONST[elem];const strength=document.getElementById('bz-strength').value;
+  const res=document.getElementById('yijingResult');res.style.display='block';
+  res.innerHTML=`<div class="card-title">☰ Constitutional Analysis</div>
+    <div style="background:var(--surface2);border:1px solid var(--gold-dim);border-radius:10px;padding:14px">
+      <div style="font-size:17px;font-family:'Noto Serif SC',serif;color:var(--gold);margin-bottom:8px">${c.title} · ${c.cn}</div>
+      <div style="margin-bottom:7px"><span style="color:var(--muted);font-size:10px">TRAITS</span><br><span style="font-size:12px">${c.traits}</span></div>
+      <div style="margin-bottom:7px"><span style="color:var(--muted);font-size:10px">CHART STRENGTH</span><br><span style="font-size:12px">${strength}. ${strength.includes('Weak')?'Tonify and support Day Master. Avoid draining.':'Balance and regulate. Avoid excessive tonification.'}</span></div>
+      <div style="margin-bottom:7px"><span style="color:var(--muted);font-size:10px">BASE FORMULA</span><br><strong style="color:var(--gold)">${c.formula}</strong></div>
+      <div><span style="color:var(--muted);font-size:10px">PREVENTIVE GUIDANCE</span><br><span style="font-size:12px">${c.preventive}</span></div>
+    </div>`;
+  } catch(_e){ console.warn("[AcuHealth] generateYiJing:", _e.message); }
+}
+function castHexagram(){
+  try {
+  const h=HEXAGRAMS[Math.floor(Math.random()*HEXAGRAMS.length)];
+  document.getElementById('hexagramDisplay').style.display='block';
+  const lines=['━━━━','━━ ━━'];let hexL='';
+  for(let i=0;i<6;i++)hexL+=lines[Math.random()>.5?0:1]+'<br>';
+  document.getElementById('hexChar').innerHTML=`<div style="font-family:monospace;font-size:15px;line-height:2">${hexL}</div><div style="font-size:13px;font-family:'Noto Serif SC',serif;color:var(--gold)">${h.cn} · ${h.name}</div>`;
+  document.getElementById('hexInfo').innerHTML=`<div style="font-size:12px;color:var(--muted);line-height:1.7"><strong style="color:var(--jade)">Element: ${h.elem}</strong><br>${h.tcm}<br><strong style="color:var(--gold)">Treatment: </strong>${h.tx}</div>`;
+  } catch(_e){ console.warn("[AcuHealth] castHexagram:", _e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// PATIENT PORTAL
+// ══════════════════════════════════════════════════════════
+const PT_SYMS=['Pain level 疼痛','Fatigue 疲劳','Sleep quality 睡眠','Appetite 食欲','Mood 情绪','Energy 精力'];
+function initPatient(){
+  document.getElementById('pt-dob').max=new Date().toISOString().split('T')[0];
+  const rw=document.getElementById('symptomRatings');
+  PT_SYMS.forEach(s=>{
+    const row=document.createElement('div');row.className='rating-row';
+    row.innerHTML=`<span>${s}</span><div class="star-rating" id="stars-${s.split(' ')[0]}"></div><span id="sv-${s.split(' ')[0]}" style="font-size:11px;color:var(--gold);min-width:20px"></span>`;
+    rw.appendChild(row);
+    const sr=row.querySelector('.star-rating');const svEl=row.querySelector('span:last-child');
+    for(let i=1;i<=5;i++){const st=document.createElement('span');st.className='star';st.textContent='★';
+      st.onclick=(()=>{const vi=i;return()=>{[...sr.querySelectorAll('.star')].forEach((s2,j)=>s2.classList.toggle('lit',j<vi));svEl.textContent=vi+'/5'}}})();
+      sr.appendChild(st);
+    }
+  });
+}
+function submitPatientForm(){
+  try {
+  const name=document.getElementById('pt-name').value||'[Patient]';
+  const cc=document.getElementById('pt-cc').value;if(!cc){alert('Please describe your chief complaint.');return}
+  const res=document.getElementById('patientSubmitResult');res.style.display='block';
+  res.innerHTML=`<div style="background:var(--jade-dim);border:1px solid var(--jade);border-radius:10px;padding:14px;font-size:12px">
+    <div style="color:var(--jade);font-weight:600;margin-bottom:6px">✅ Self-Assessment Submitted</div>
+    <strong>${name}</strong>'s pre-appointment questionnaire recorded. Ref: <strong style="color:var(--gold)">AH-${Date.now().toString().slice(-6)}</strong><br>
+    <em style="color:var(--muted)">Dr. Ng will review this before your consultation. 仁康中医诊疗中心将在就诊前审阅。</em>
+  </div>`;
+  document.getElementById('rpt-name').value=name;document.getElementById('rpt-cc').value=cc;
+  } catch(_e){ console.warn("[AcuHealth] submitPatientForm:", _e.message); }
+}
+function clearPatientForm(){
+  try {document.querySelectorAll('.star').forEach(s=>s.classList.remove('lit'));document.querySelectorAll('#tab-patient input,#tab-patient textarea,#tab-patient select').forEach(el=>{if(el.type==='date')el.value='';else if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});document.getElementById('patientSubmitResult').style.display='none';  } catch(_e){ console.warn("[AcuHealth] clearPatientForm:", _e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// AI CHAT
+// ══════════════════════════════════════════════════════════
+function saveApiKey(){
+  try {
+  const key=document.getElementById('apiKeyInput').value.trim();
+  if(!key.startsWith('sk-ant-')){document.getElementById('apiKeyStatus').innerHTML='<span style="color:var(--red)">❌ Invalid. Must start with sk-ant-</span>';return}
+  ANTHROPIC_API_KEY=key;
+  document.getElementById('apiKeyStatus').innerHTML='<span style="color:var(--jade)">✅ API key saved — AI enabled across all tabs.</span>';
+  document.getElementById('apiKeyInput').value='••••••••••••••••'+key.slice(-6);
+  document.getElementById('apiKeyInput').disabled=true;
+  } catch(_e){ console.warn("[AcuHealth] saveApiKey:", _e.message); }
+}
+
+async function callAI(prompt, sys) {
+  if(!ANTHROPIC_API_KEY) throw new Error('API key not configured. Save key in AI Chat tab.');
+  const system = sys||`You are an expert clinical AI for AcuHealth TCM Medical Center Singapore (仁康中医诊疗中心). Operated by a licensed TCM physician with 40+ years engineering background and deep TCM expertise. Provide bilingual (English + Chinese) clinical guidance covering TCM pattern differentiation, Shang Han Lun, applied neurology, constitution analysis (Wang Qi 9 types), visual diagnosis, and Western medicine integration. Be precise and clinically actionable.`;
+  const r = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1200,system,messages:[{role:'user',content:prompt}]})});
+  const d = await r.json();
+  if(d.error) throw new Error(d.error.message||JSON.stringify(d.error));
+  return (d.content && d.content[0] && d.content[0].text ? d.content[0].text : 'No response.');
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chatInput');const msg=inp.value.trim();if(!msg)return;
+  if(!ANTHROPIC_API_KEY){addMsg('assistant','🔑 Please save your API key in the panel above.');return}
+  inp.value='';addMsg('user',msg);chatHistory.push({role:'user',content:msg});
+  const t=document.createElement('div');t.className='msg assistant';
+  t.innerHTML='<div class="msg-label">ACUHEALTH AI v3</div><div class="msg-bubble"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';
+  document.getElementById('chatContainer').appendChild(t);scrollChat();
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1200,system:`Expert TCM clinical AI for AcuHealth Singapore. Bilingual. Covers: dual diagnosis, constitution (Wang Qi 9 types), visual diagnosis (tongue/eye/ear/nail), Shang Han Lun, applied neurology, drug-herb interactions, Bazi/Yi Jing, Ping Shuai Gong. Format clearly.`,messages:chatHistory.slice(-12)})});
+    const d=await r.json();t.remove();
+    if(d.error){addMsg('assistant',`⚠️ ${d.error.message}`);}
+    else{const reply=(d.content && d.content[0] && d.content[0].text ? d.content[0].text : 'No response.');chatHistory.push({role:'assistant',content:reply});addMsg('assistant',reply);}
+  }catch(e){t.remove();addMsg('assistant',`⚠️ ${e.message}`);}
+}
+function addMsg(role,text){
+  const chat=document.getElementById('chatContainer');const d=document.createElement('div');d.className='msg '+role;
+  d.innerHTML=`${role==='assistant'?'<div class="msg-label">ACUHEALTH AI v3</div>':''}<div class="msg-bubble">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`;
+  chat.appendChild(d);scrollChat();
+}
+function scrollChat(){const c=document.getElementById('chatContainer');c.scrollTop=c.scrollHeight;}
+
+// ══════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════
+function sv(id,val){document.getElementById(id).textContent=val;}
+function switchTab(name){
+  try {
+    // Use :not(.cam-tab) to exclude camera sub-tabs which also match '.tab'
+    document.querySelectorAll('.tab:not(.cam-tab)').forEach(t=>{
+      const tabName = t.getAttribute('onclick') || '';
+      t.classList.toggle('active', tabName.includes("'"+name+"'"));
+    });
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    const target = document.getElementById('tab-'+name);
+    if (target) target.classList.add('active');
+    else console.warn('[AcuHealth] Tab not found:', 'tab-'+name);
+  } catch(e) {
+    console.warn('[AcuHealth] switchTab error:', e.message);
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────
+window.onload = function() {
+  // Wrap each init in try/catch so one failure never blocks the rest
+  const safe = (fn, name) => { try { fn(); } catch(e) { console.warn('[AcuHealth] Init error in', name, ':', e.message); } };
+  safe(initDual,         'initDual');
+  safe(initTP,           'initTP');
+  safe(initNeuro,        'initNeuro');
+  safe(initSHL,          'initSHL');
+  safe(initDH,           'initDH');
+  safe(initPatient,      'initPatient');
+  safe(initConstitution, 'initConstitution');
+  // Dates
+  const rd = document.getElementById('rpt-date'); if(rd) rd.value = new Date().toISOString().split('T')[0];
+  const td = document.getElementById('tr-date');  if(td) td.value = new Date().toISOString().split('T')[0];
+  // Tracker date default
+  const trd = document.getElementById('tr-date'); if(trd) trd.value = new Date().toISOString().split('T')[0];
+  // Defer chart until Chart.js is confirmed loaded
+  const waitForChart = () => {
+    if (typeof Chart !== 'undefined') { safe(renderChart, 'renderChart'); }
+    else { setTimeout(waitForChart, 200); }
+  };
+  waitForChart();
+  // URL tab param
+  try {
+    const p = new URLSearchParams(location.search);
+    const t = p.get('tab');
+    if (t) setTimeout(() => switchTab(t), 100);
+  } catch(e) { console.warn('[AcuHealth] URL params:', e.message); }
+};
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      .then(reg => {
+        console.log('[AcuHealth PWA v3] SW registered');
+        setInterval(() => reg.update(), 60000);
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              const b = document.createElement('div');
+              b.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#3ecf8e;color:#0d1117;padding:10px 20px;border-radius:8px;font-size:12px;font-weight:600;z-index:9999;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)';
+              b.textContent = '🔄 Update available — tap to refresh';
+              b.onclick = () => location.reload();
+              document.body.appendChild(b);
+              setTimeout(() => b.remove(), 8000);
+            }
+          });
+        });
+      }).catch(e => console.warn('[SW]', e));
+  });
+}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => { try {
+  e.preventDefault(); deferredPrompt = e;
+  const btn = document.createElement('button');
+  btn.style.cssText = 'background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold);font-size:10px;padding:3px 9px;border-radius:20px;cursor:pointer;font-weight:600;font-family:inherit';
+  btn.textContent = '📲 Install';
+  btn.onclick = async () => { try { deferredPrompt.prompt(); const {outcome} = await deferredPrompt.userChoice; if(outcome==='accepted') btn.remove(); deferredPrompt=null; } catch(e){} };
+  const hb = document.querySelector('.header-badges'); if(hb) hb.appendChild(btn);
+  } catch(e) { console.warn('[AcuHealth] Install prompt:', e.message); }
+});
+</script>
+</body>
+</html>
